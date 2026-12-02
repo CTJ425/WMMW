@@ -1,61 +1,69 @@
-/* Design tokens — 建築方眼藍圖 (Drafting Grid) */
+/* Design tokens — 捷運指標系統 (Metro wayfinding). Source: docs/UI-SPEC.md §2.
+ *
+ * Three layers, each owning its own variables so selector specificity never decides a value:
+ *   1. :root            light base: neutrals, states, groups, raw ledger colours, derived --line*
+ *   2. dark branches    redefine every variable that has a dark value, never --line*
+ *   3. [data-ledger]    repoints --line* to the shared ledger, never touches raw colours
+ * Light/dark follows the meta[name="color-scheme"] content written by src/lib/theme.ts.
+ */
+
+/* ---------- Layer 1: light base ---------- */
 :root {
   color-scheme: light dark;
 
-  /* Surfaces & Structural Rules */
-  --ground: #F3F6FA;
+  /* Shell */
+  --shell: #23272D;
+  --shell-2: #30363E;
+  --shell-ink: #FFFFFF;
+  --shell-muted: #B3BBC5;
+
+  /* Surfaces and rules */
+  --ground: #EEF1F4;
   --surface: #FFFFFF;
-  --surface-sub: #F7F9FC;
-  --rule: #D4DEE9;
-  --rule-strong: #76889B;
+  --sunk: #F4F6F8;
+  --rule: #D8DEE4;
+  --rule-2: #B4BDC6;
 
-  /* Blueprint Navy Shell */
-  --shell: #152942;
-  --shell-hover: #1D3554;
-  --shell-active: #25436A;
-  --shell-border: #274162;
-  --shell-ink: #F4F7FB;
-  --shell-ink-2: #B8C7DA;
+  /* Ink */
+  --ink: #1A1E23;
+  --ink-2: #4A535E;
+  --ink-3: #66707B;
 
-  /* Ink Scale (strictly contrast-checked >= 4.5:1 on --surface) */
-  --ink: #121B26;
-  --ink-2: #4B596A;
-  --ink-3: #677688;
+  /* States */
+  --over: #D6001C;
+  --over-tint: #FCE8EA;
+  --income: #00805A;
+  --income-ink: #FFFFFF;
 
-  /* Semantic & Action Colors */
-  --accent: #1D56B8;
-  --accent-hover: #174698;
-  --on-accent: #FFFFFF;
-  --income: #0F7B5F;
-  --on-income: #FFFFFF;
+  /* Raw ledger line colours */
+  --personal: #0070BD;
+  --personal-ink: #FFFFFF;
+  --personal-tint: #E3EFF8;
+  --family: #E8A317;
+  --family-ink: #1A1E23;
+  --family-tint: #FBF1DC;
+
+  /* Derived: the active ledger's line (layer 3 repoints these) */
+  --line: var(--personal);
+  --line-ink: var(--personal-ink);
+  --line-tint: var(--personal-tint);
+
+  /* Category groups: keys follow the previous palette's hue order */
+  --g1: #0B6FB8;
+  --g2: #D98200;
+  --g3: #008659;
+  --g4: #7A4FB0;
+  --g5: #C2307A;
+  --g6: #6E8B1F;
+  --g7: #0C8C99;
+  --g8: #A0662A;
+
+  /* Shape and motion */
+  --r: 6px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+
+  /* Transitional only: no UI-SPEC token (kept for old pages, see aliases below) */
   --warn: #B45309;
-  --over: #C8372D;
-
-  /* Ledger Identity Colors */
-  --ledger-personal: #2563EB;
-  --ledger-personal-shell: #60A5FA;
-  --ledger-shared: #C2610C;
-  --ledger-shared-shell: #F59E0B;
-
-  /* Category Group Palette (flat structural marks) */
-  --g1: #2E64B3;
-  --g2: #C26B19;
-  --g3: #1E7E62;
-  --g4: #764EB3;
-  --g5: #B84259;
-  --g6: #5F7A20;
-  --g7: #1E8299;
-  --g8: #7D5E44;
-
-  /* Radii (crisp architectural corners, zero pills) */
-  --radius-sheet: 4px;
-  --radius-control: 4px;
-  --radius-chip: 2px;
-
-  /* Browser Surface Theming */
-  --selection-bg: rgba(29, 86, 184, 0.18);
-  --scrollbar-thumb: #7B8EA3;
-  --scrollbar-track: #E6ECF3;
 
   accent-color: var(--accent);
 }
@@ -64,77 +72,123 @@
   color-scheme: light;
 }
 
+/* ---------- Layer 2: dark (manual choice) ---------- */
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
-  --ground: #11161D;
-  --surface: #181F28;
-  --surface-sub: #1E2733;
-  --rule: #2A3544;
-  --rule-strong: #687A90;
 
-  --shell: #0D1929;
-  --shell-hover: #15263D;
-  --shell-active: #1D3352;
-  --shell-border: #1E324D;
-  --shell-ink: #F2F6FB;
-  --shell-ink-2: #A6B8CE;
+  --shell: #0B0D10;
+  --shell-2: #1E232A;
+  --shell-muted: #9AA4AF;
 
-  --ink: #EDF2F8;
-  --ink-2: #9FB0C4;
-  --ink-3: #8899AE;
+  --ground: #121519;
+  --surface: #1B1F24;
+  --sunk: #171A1F;
+  --rule: #2C333B;
+  --rule-2: #46505B;
 
-  --accent: #5B94F5;
-  --accent-hover: #74A5F7;
-  --on-accent: #091322;
-  --income: #3CC89F;
-  --on-income: #071A14;
+  --ink: #E8ECF0;
+  --ink-2: #AEB7C1;
+  --ink-3: #8D97A2;
+
+  --over: #FF5C61;
+  --over-tint: #3A1C20;
+  --income: #33C48F;
+  --income-ink: #0B0D10;
+
+  --personal: #4AA3E8;
+  --personal-ink: #0B0D10;
+  --personal-tint: #172C3D;
+  --family: #F2B53A;
+  --family-ink: #0B0D10;
+  --family-tint: #382C12;
+
+  --g1: #4AA3E8;
+  --g2: #F0A43A;
+  --g3: #33B884;
+  --g4: #A783DB;
+  --g5: #E5679F;
+  --g6: #9DBB4A;
+  --g7: #36B5C2;
+  --g8: #C99257;
+
   --warn: #F59E0B;
-  --over: #F0645A;
-
-  --ledger-personal: #60A5FA;
-  --ledger-personal-shell: #60A5FA;
-  --ledger-shared: #F59E0B;
-  --ledger-shared-shell: #F59E0B;
-
-  --selection-bg: rgba(91, 148, 245, 0.28);
-  --scrollbar-thumb: #53657B;
-  --scrollbar-track: #141B23;
 }
 
+/* ---------- Layer 2: dark (follow system) — keep identical to the block above ---------- */
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
-    --ground: #11161D;
-    --surface: #181F28;
-    --surface-sub: #1E2733;
-    --rule: #2A3544;
-    --rule-strong: #687A90;
+    color-scheme: dark;
 
-    --shell: #0D1929;
-    --shell-hover: #15263D;
-    --shell-active: #1D3352;
-    --shell-border: #1E324D;
-    --shell-ink: #F2F6FB;
-    --shell-ink-2: #A6B8CE;
+    --shell: #0B0D10;
+    --shell-2: #1E232A;
+    --shell-muted: #9AA4AF;
 
-    --ink: #EDF2F8;
-    --ink-2: #9FB0C4;
-    --ink-3: #8899AE;
+    --ground: #121519;
+    --surface: #1B1F24;
+    --sunk: #171A1F;
+    --rule: #2C333B;
+    --rule-2: #46505B;
 
-    --accent: #5B94F5;
-    --accent-hover: #74A5F7;
-    --on-accent: #091322;
-    --income: #3CC89F;
-    --on-income: #071A14;
+    --ink: #E8ECF0;
+    --ink-2: #AEB7C1;
+    --ink-3: #8D97A2;
+
+    --over: #FF5C61;
+    --over-tint: #3A1C20;
+    --income: #33C48F;
+    --income-ink: #0B0D10;
+
+    --personal: #4AA3E8;
+    --personal-ink: #0B0D10;
+    --personal-tint: #172C3D;
+    --family: #F2B53A;
+    --family-ink: #0B0D10;
+    --family-tint: #382C12;
+
+    --g1: #4AA3E8;
+    --g2: #F0A43A;
+    --g3: #33B884;
+    --g4: #A783DB;
+    --g5: #E5679F;
+    --g6: #9DBB4A;
+    --g7: #36B5C2;
+    --g8: #C99257;
+
     --warn: #F59E0B;
-    --over: #F0645A;
-
-    --ledger-personal: #60A5FA;
-    --ledger-personal-shell: #60A5FA;
-    --ledger-shared: #F59E0B;
-    --ledger-shared-shell: #F59E0B;
-
-    --selection-bg: rgba(91, 148, 245, 0.28);
-    --scrollbar-thumb: #53657B;
-    --scrollbar-track: #141B23;
   }
+}
+
+/* ---------- Layer 3: active ledger ---------- */
+:root[data-ledger="shared"] {
+  --line: var(--family);
+  --line-ink: var(--family-ink);
+  --line-tint: var(--family-tint);
+}
+
+/* ---------- Transitional aliases for pages not yet redesigned ----------
+ * Delete at the end of P5. New code must not use these names.
+ * --accent stays the personal blue: old CSS uses it as text colour in 18 places,
+ * and the amber shared line would fail contrast as text on white.
+ */
+:root {
+  --accent: var(--personal);
+  --accent-hover: color-mix(in srgb, var(--personal) 85%, #000);
+  --on-accent: var(--personal-ink);
+  --on-income: var(--income-ink);
+  --ledger-personal: var(--personal);
+  --ledger-personal-shell: var(--personal);
+  --ledger-shared: var(--family);
+  --ledger-shared-shell: var(--family);
+  --shell-hover: var(--shell-2);
+  --shell-active: var(--shell-2);
+  --shell-border: var(--shell-2);
+  --shell-ink-2: var(--shell-muted);
+  --surface-sub: var(--sunk);
+  --rule-strong: var(--rule-2);
+  --selection-bg: var(--line);
+  --scrollbar-thumb: var(--rule-2);
+  --scrollbar-track: transparent;
+  --radius-chip: 4px;
+  --radius-control: var(--r);
+  --radius-sheet: var(--r);
 }
