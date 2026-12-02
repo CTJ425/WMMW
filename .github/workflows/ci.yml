@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   ci:
-    name: Lint & Build
+    name: Lint, Test & Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -29,6 +29,9 @@ jobs:
 
       - name: Run linter
         run: npm run lint
+
+      - name: Run tests
+        run: npm test
 
       - name: Build project
         run: npm run build
