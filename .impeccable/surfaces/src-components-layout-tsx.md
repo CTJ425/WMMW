@@ -2,33 +2,42 @@
 version: 1
 slug: "src-components-layout-tsx"
 primary_target: "src/components/Layout.tsx"
-related_targets: ["src/pages/Home.tsx","src/App.tsx"]
+related_targets: ["src/pages/Home.tsx","src/App.tsx","src/pages/Transactions.tsx","src/pages/Charts.tsx","src/pages/Budgets.tsx","src/pages/Settings.tsx","src/pages/Categories.tsx","src/pages/Login.tsx"]
 ---
 
-# App shell and 記帳 home (mobile + desktop)
+# Whole app redesign: shell, 記帳, 明細, 本月, 設定, 登入 (mobile + desktop)
 
-Mode: operate. Scope: the app shell (navigation, ledger switcher) and the 記帳 home screen at phone and desktop sizes; 明細、圖表、預算、設定、登入 inherit this Drafting Grid world.
+Mode: operate. Scope: every route. Replaces the Drafting Grid world. Preview first as static HTML in `artifacts/` (no `src/` changes until the owner approves the preview).
 
-Audience and job: family adults (≤5) on a phone at the counter recording one amount in about three actions (zero extra taps); on desktop the same people both record and review the month's essentials (本月預算/剩餘 + 最近交易 — detailed breakdowns live on 圖表頁). Keep the current unconnected empty states without fake demo data.
+Audience and job: family adults (≤5). Phone at the counter: amount → category → save without scrolling. Later: read where the month's money went and whether budgets hold.
+
+Decisions from the grilling rounds (2026-12-01):
+- Visual + UX redesign together; pain points: feels cold/engineering-tool, charts and budgets show no clear point.
+- Phone 記帳: amount fixed on top, category grid scrolls in the middle, keypad + save pinned at the bottom; date and note collapse into one compact row; zero scroll to save.
+- Navigation: 4 tabs 記帳 / 明細 / 本月 / 設定. 圖表 and 預算 merge into 本月 (budget remaining and overruns first, then distribution, then week/month/year trend). Budget editing moves to 設定 → 預算.
+- After save: toast 「已記入〈帳本〉：分類 金額」 with 復原 (~5 s); phone 記帳 shows a persistent 本月剩餘 line.
+- 明細: grouped by day with daily subtotal, month switcher, category filter, note search, tap row → edit sheet (edit/delete).
+- Group colours stay user-chosen; only the swatch set is retuned for both themes.
+- Preview covers 記帳, 明細, 本月, 設定, 分類管理, 登入 at phone + desktop, light + dark, labelled demo data.
 
 ## Direction contract
 
-THESIS: A deep blueprint-navy architectural shell anchors the active ledger while a zero-shadow 1px drafting-grid workspace replaces the discarded 統一發票 receipt slip system and refuses the category default of soft-shadowed rounded SaaS cards.
+THESIS: Each ledger is a transit line and each transaction a stop on it; the app reads like a metro wayfinding system (charcoal sign panels, thick line-colour bands, station dots) and refuses the category default of white soft-shadowed rounded cards with a green CTA.
 
-OWN-WORLD: Deep blueprint-navy shell (`#152942` light / `#0D1929` dark) paired with cool alabaster-blue drafting ground (`#F3F6FA` / `#11161D`), pure white work sheets (`#FFFFFF` / `#181F28`), architectural cobalt (`#1D56B8` / `#5B94F5`) primary CTA, ledger emerald (`#0F7B5F` / `#3CC89F`) for income, vermilion (`#C8372D` / `#F0645A`) for overrun, and 1px structural rules (`#D4DEE9` / `#2A3544`). Ledger identity marks (`#3B82F6` personal / `#D97706` shared) sync across the ledger switcher and entry header bar. CJK system sans at strictly two primary weights (500/700), tabular right-aligned numerals on fixed vertical plumb lines, crisp 4px corners, zero shadows, zero pills, zero cream, zero monospace labels, zero kickers.
+OWN-WORLD: Charcoal sign-panel shell (#23272D / #0B0D10) over a cool grey ground (#EEF1F4 / #121519) and white work surfaces (#FFFFFF / #1B1F24). The active ledger owns one line colour, personal line blue (#0070BD / #3D9BE0) and family line amber (#E8A317 / #F2B53A), used only for the ledger band, the route line, the save action and current-ledger marks. Income green #00805A, overrun red #D6001C. CJK system sans at 400/500/700, tabular numerals, 6px corners, no shadows except the bottom sheet, no pills.
 
-STORY: The visitor sees their active ledger immediately from the navy shell and ledger identity strip, enters an amount, picks a category, and saves in three actions; on desktop they scan monthly budget status and recent transactions beside the entry sheet without leaving the page.
+STORY: The visitor sees which line (ledger) they are on from the band under the shell, keys an amount, taps a category, and presses 「記入 個人帳本」; the toast confirms the line and offers 復原. In 明細 the month runs down one route line with each day as a station; 本月 shows the budget as a route with a 今天 pace marker.
 
-FIRST VIEWPORT: Phone (<1024px): 56px deep blueprint-navy sticky top bar (wordmark + ledger switcher with color square mark); zero-scroll quick-entry drafting sheet (ledger identity strip, 支出/收入 segment, large tabular amount field, category grid area, date + note row, full-width cobalt 記一筆 button); compact today feedback sheet below; 56px 5-tab bottom nav. Desktop (>=1024px): fixed 220px deep blueprint-navy left navigation rail (wordmark, ledger switcher, 5 vertical nav links); right workspace (`380px 1fr` grid, 24px gap) with sticky quick-entry sheet on the left and two stacked overview sheets on the right (本月預算 + 今日/最近交易).
+FIRST VIEWPORT: Phone: 52px charcoal top bar (wordmark, ledger switcher with line swatch), 6px ledger band, 本月剩餘 row, 支出/收入 segment + large right-aligned amount, scrolling category grid, date/note row, 4×4 keypad, full-width ledger-colour save button, 4-tab bottom bar. Desktop ≥1024: 232px charcoal rail with a 6px ledger band on its right edge; workspace grid 400px entry panel + overview (本月 budget route, recent transactions on the route line).
 
-FORM: 建築方眼藍圖 (Drafting Grid), position 7 on the ordered list (assigned by roll), seed:b5e9eb1323f14371. Raised by fixed-column tabular alignment (split-flap), two-weight neutral hierarchy (monochrome), 1px structural rule precision (centre-rail), and persistent state highlight on ledger/overrun change (boarding-pass).
+FORM: 台北捷運指標系統 (metro wayfinding), IMPECCABLE'S PICK, position 1 on the ordered list (roll assigned position 5, owner chose the pick), seed:7f170f11347b87ab. Raised by: fixed neutral steps only (exposure record), one colour reserved for the current ledger (orienteering), reflow by whole grid modules (Crouwel), phone entry as one complete state (vertical feed).
 
-SIGNATURE: Switching between 個人帳本 and 家庭 shifts the ledger identity bar (personal blue vs. shared amber-orange) across both the navigation shell and the entry sheet header with a crisp 180ms transition, while newly recorded rows reveal cleanly inside today's sheet (`clip-path`, 220ms exponential ease-out; disabled under `prefers-reduced-motion`).
+SIGNATURE: Switching ledger recolours the band, the route line and the save button together over 200ms; a saved transaction appears as a new stop sliding onto the route line (clip-path reveal, 220ms ease-out, off under prefers-reduced-motion).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Constraints
 
-- Maintain unconnected empty states until M2 connects ledgers (no synthetic demo data); show clear status line 「尚未連接帳本，記帳功能將在下一版開放」.
-- Light and dark themes follow system `prefers-color-scheme` (no manual toggle).
-- Initial JS under 200 KB gzip; plain CSS, no UI library.
+- No cream/off-white, italic accent words, 01/02/03 labels, monospace labels, pill buttons, eyebrow kickers.
+- Light/dark follow system; the existing 外觀 setting (自動/淺色/深色) stays.
+- Plain CSS, no UI library, initial JS < 200 KB gzip.
