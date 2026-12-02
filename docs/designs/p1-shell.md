@@ -719,3 +719,21 @@ expect(signInWithOAuth).toHaveBeenCalledWith({
 | 使用者一直按「稍後」，停留在舊版 | 每次回到前景都會重新提示；後端相容規則確保舊版仍能運作 |
 | iOS 主畫面 PWA 的 OAuth 跳轉 | 由擁有者實機驗證；失敗時依 UI-SPEC 12.1e 另開切片處理 |
 | RLS 測試仍然不存在 | 已排入 R1 切片，在 P6 之前完成 |
+
+## 11. 主 session 自我審查修正（2026-12-02）
+
+EGM 第三次審查在 Stage 7 中斷，擁有者決定改由主 session 自我審查。以下修正依 `docs/designs/reviews/v3/` 中斷前的發現，並對照程式碼確認，優先於前文。
+
+| # | 問題 | 修正 |
+|---|---|---|
+| R1 | `satisfies` 保留窄型別，S5-1 存取 `pwaOptions.workbox.runtimeCaching` 會在 typecheck 得到 TS2339 | S5-1 改為 `expect('runtimeCaching' in pwaOptions.workbox).toBe(false)` |
+| R2 | D0 第 2 層「只重新定義原始色與中性色」寫窄了；也沒交代 `color-scheme`、`accent-color` | 深色分支重新定義所有有深色值的變數（中性色、狀態色、群組色、原始色、`--income-ink`、`--warn`），`--line*` 除外。`:root` 保留 `color-scheme: light dark` 與 `accent-color: var(--accent)`；深色分支加 `color-scheme: dark`；淺色 meta 分支只設 `color-scheme: light` |
+| R3 | 刪除舊外殼的 focus 規則後，藍框畫在炭灰外殼上對比不足；forced-colors 的目前分頁標示消失 | `shell.css` 加 `.topbar :focus-visible, .rail :focus-visible { outline-color: var(--shell-ink) }`、`.menu :focus-visible { outline-color: var(--accent) }`；forced-colors 下 `[aria-current="page"]` 加 `outline: 2px solid CanvasText`。§3 補充：P1 的 focus 外框維持 `--accent`，UI-SPEC 2.4 的 `--line` 於 P2 起套用 |
+| R4 | 會換色的是帳本按鈕內的色條，不是選單色條；選單色條若用 `var(--${kind})` 會組出不存在的 `--shared` | 帳本按鈕內容依序為：18×6px 色條（`var(--line)`，`aria-hidden`）、名稱、箭頭。選單色條：個人帳本 `var(--personal)`、共用帳本 `var(--family)`，以條件判斷，不組變數名。P1 換色驗收改為「頂欄色帶、側欄色帶、帳本按鈕色條」 |
+| R5 | 兩份切換器的開關 state 若共用，jsdom 會同時出現兩個 menu | 每份切換器各自持有開關 state，並以 `useId` 產生自己的 menu id；同一時間 DOM 中最多一個 `role="menu"` |
+| R6 | 「點選單外」的事件沒有規定；`mousedown` 會讓 user-event 的預設聚焦把焦點移到 body | 在 `document` 監聽 `click`（沿用現行做法），處理時先關閉再 `button.focus()` |
+| R7 | 切片 0 的煙霧測試用 `complementary { name: '側欄' }`，現行 `Layout` 沒有這個 landmark | S1-12 改為 `screen.getByText('v0.0.0-test')`；新舊外殼都只渲染一次版本號 |
+| R8 | 帳本測試資料放哪裡沒定義；切片 3 讓 `member_count` 變必填後，切片 0 的資料會 typecheck 失敗 | `src/test/fixtures.tsx` 匯出 `makeLedger(overrides)`；切片 3 同步加上 `member_count` 預設值 1 |
+| R9 | 直接 `dispatchEvent` 觸發 state 更新會產生 act 警告 | S1-14、S4-4、S4-5、S4-6 的事件觸發以 `act(() => ...)` 包住 |
+| R10 | 加入或移除成員後，只 invalidate `['ledger_members', id]`，選單的「N 位成員」要重新整理才更新 | `LedgersSettings.tsx` 的新增、移除成員 mutation 的 `onSuccess` 一併 invalidate `['ledgers']`；檔案列入修改清單 |
+| R11 | 第 5 節寫「第 10 節後端相容規則」，容易讀成 UI-SPEC 第 10 節 | 改讀為「UI-SPEC 12.1d：後端相容規則（本計畫第 10 節）」 |
