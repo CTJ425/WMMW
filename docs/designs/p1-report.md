@@ -26,7 +26,7 @@ P1 的程式部分完成。lint、typecheck、36 個測試、build 全部通過�
 |---|---|
 | `npm run lint` | 通過，0 警告 |
 | `npm run typecheck` | 通過 |
-| `npm test` | 5 個檔案、36 個測試全部通過 |
+| `npm test` | 6 個檔案、36 個測試全部通過 |
 | `npm run build` | 通過；`dist/sw.js` 預快取 20 項，沒有 runtime 快取；manifest 由外掛注入 |
 | 初始 JS（gzip -9） | `index` 89.2 KB + `supabase` 57.9 KB + `vendor` 17.6 KB = 164.7 KB |
 | CSS 變數 grep | `src/` 用到的 `var(--*)` 全都有定義；唯一例外 `--cat-color` 由 `Home`、`TransactionDialog` 以 inline style 設定 |
