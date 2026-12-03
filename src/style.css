@@ -3,6 +3,7 @@
 @import './styles/panels.css';
 @import './styles/entry.css';
 @import './styles/sheet.css';
+@import './styles/transactions.css';
 
 /* Base Reset & Box Sizing */
 *, *::before, *::after {
@@ -838,13 +839,6 @@ button, input, select, textarea {
   color: var(--over);
 }
 
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
 .filter-kind-group {
   display: inline-flex;
   border: 1px solid var(--rule-strong);
@@ -872,16 +866,6 @@ button, input, select, textarea {
   background-color: var(--accent);
   color: var(--on-accent);
   font-weight: 700;
-}
-
-.filter-select {
-  min-width: 130px;
-  flex: 1;
-}
-
-.filter-search {
-  min-width: 160px;
-  flex: 2;
 }
 
 .field-group {
