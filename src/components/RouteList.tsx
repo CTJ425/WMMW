@@ -12,6 +12,8 @@ interface RouteListProps {
   newId?: string | null;
   onSelect: (tx: TransactionWithDetails) => void;
   emptyText: string;
+  /** Shared ledgers show who recorded each transaction (docs/SPEC.md). */
+  showCreator?: boolean;
 }
 
 interface Stop {
@@ -39,12 +41,18 @@ function daySummary(items: TransactionWithDetails[]): string {
   return net < 0 ? `結餘 +${formatAmount(-net)}` : `支出 ${formatAmount(net)}`;
 }
 
+function txMeta(tx: TransactionWithDetails, showCreator: boolean): string {
+  const parts = [tx.note, showCreator ? tx.creator_name : null, tx.recurring_rule_id ? '週期' : null];
+  return parts.filter(Boolean).join(' · ');
+}
+
 export const RouteList: React.FC<RouteListProps> = ({
   transactions,
   today,
   newId,
   onSelect,
   emptyText,
+  showCreator = false,
 }) => {
   if (transactions.length === 0) {
     return <div className="empty-box">{emptyText}</div>;
@@ -70,6 +78,7 @@ export const RouteList: React.FC<RouteListProps> = ({
             <div className="tx-list">
               {stop.items.map((tx) => {
                 const income = tx.kind === 'income';
+                const meta = txMeta(tx, showCreator);
                 return (
                   <button
                     key={tx.id}
@@ -84,7 +93,7 @@ export const RouteList: React.FC<RouteListProps> = ({
                     />
                     <span>
                       <span className="nm">{tx.category_name}</span>
-                      {tx.note && <span className="nt">{tx.note}</span>}
+                      {meta && <span className="nt">{meta}</span>}
                     </span>
                     <span className={`amt num${income ? ' inc' : ''}`}>
                       {income ? '+' : ''}

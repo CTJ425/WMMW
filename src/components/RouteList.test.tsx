@@ -54,4 +54,20 @@ describe('RouteList', () => {
     const day = screen.getByRole('heading', { name: /11\/27/ }).closest('section')!;
     expect(within(day).getAllByRole('button')).toHaveLength(2);
   });
+
+  it('adds the recorder and a recurring mark to the second line when asked (D1)', () => {
+    const shared = [
+      makeTx({ id: 't-a', note: '早餐店', creator_name: '小明' }),
+      makeTx({ id: 't-b', category_name: '房租', note: null, creator_name: '小華', recurring_rule_id: 'r-1' }),
+    ];
+    const { rerender } = render(
+      <RouteList transactions={shared} today={today} onSelect={vi.fn()} emptyText="" showCreator />,
+    );
+    expect(screen.getByRole('button', { name: /午餐/ })).toHaveTextContent('早餐店 · 小明');
+    expect(screen.getByRole('button', { name: /房租/ })).toHaveTextContent('小華 · 週期');
+
+    rerender(<RouteList transactions={shared} today={today} onSelect={vi.fn()} emptyText="" />);
+    expect(screen.getByRole('button', { name: /午餐/ })).not.toHaveTextContent('小明');
+    expect(screen.getByRole('button', { name: /房租/ })).toHaveTextContent('週期');
+  });
 });

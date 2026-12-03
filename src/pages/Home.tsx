@@ -567,6 +567,7 @@ export const Home: React.FC = () => {
               today={today}
               newId={newTxId}
               onSelect={setEditingTx}
+              showCreator={currentLedger?.kind === 'shared'}
               emptyText={loadingTransactions ? '載入中...' : '本月還沒有記錄'}
             />
           </div>
