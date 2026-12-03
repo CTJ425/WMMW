@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { Keypad } from '../components/Keypad';
 import { RouteList } from '../components/RouteList';
 import { TransactionDialog } from '../components/TransactionDialog';
+import { isNetworkError } from '../lib/errors';
 import {
   createTransaction,
   deleteTransaction,
@@ -49,10 +50,6 @@ interface Toast {
   undoId: string | null;
   durationMs: number;
 }
-
-const isNetworkError = (err: unknown) =>
-  err instanceof TypeError ||
-  (err instanceof Error && /Failed to fetch|NetworkError|Load failed/i.test(err.message));
 
 const isEditableTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&

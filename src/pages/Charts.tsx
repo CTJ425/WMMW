@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLedger } from '../components/ledgerContext';
 import { Slip } from '../components/Slip';
+import { sumTotals } from '../lib/totals';
 import {
   fetchEffectiveBudgets,
   fetchPeriodSeries,
@@ -164,16 +165,10 @@ export const Charts: React.FC = () => {
     return points;
   }, [seriesRows, periodRange]);
 
-  const periodTotals = useMemo(() => {
-    let expense = 0;
-    let income = 0;
-    for (const r of summaryRows) {
-      const amt = Number(r.total_amount);
-      if (r.kind === 'income') income += amt;
-      else expense += amt;
-    }
-    return { expense, income, net: income - expense };
-  }, [summaryRows]);
+  const periodTotals = useMemo(
+    () => sumTotals(summaryRows.map((r) => ({ kind: r.kind, amount: Number(r.total_amount) }))),
+    [summaryRows],
+  );
 
   const activeKind = chartMode === 'income' ? 'income' : 'expense';
 
