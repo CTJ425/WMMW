@@ -206,6 +206,8 @@ const LedgerManageCard: React.FC<LedgerManageCardProps> = ({
     onSuccess: () => {
       onSelectProfile('');
       void queryClient.invalidateQueries({ queryKey: ['ledger_members', ledger.id] });
+      // The ledger switcher shows member counts from the ledgers query.
+      void queryClient.invalidateQueries({ queryKey: ['ledgers'] });
     },
     onError: (err) => onError(err instanceof Error ? err.message : '加入成員失敗'),
   });
@@ -214,6 +216,8 @@ const LedgerManageCard: React.FC<LedgerManageCardProps> = ({
     mutationFn: (userId: string) => removeLedgerMember(ledger.id, userId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['ledger_members', ledger.id] });
+      // The ledger switcher shows member counts from the ledgers query.
+      void queryClient.invalidateQueries({ queryKey: ['ledgers'] });
     },
     onError: (err) => onError(err instanceof Error ? err.message : '移除成員失敗'),
   });

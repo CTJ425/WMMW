@@ -40,20 +40,29 @@ export async function fetchLedgers(userId: string): Promise<Ledger[]> {
     .order('created_at', { ascending: true });
   const rows = assertOk(ledgers, ledgersErr) as Ledger[];
 
+  // RLS only returns member rows of ledgers the user belongs to, so this lists
+  // every co-member of the user's ledgers and nothing else.
   const { data: memberships, error: memErr } = await supabase
     .from('ledger_members')
-    .select('ledger_id, role')
-    .eq('user_id', userId);
+    .select('ledger_id, user_id, role');
   if (memErr) throw new Error(memErr.message);
 
   const roleMap = new Map<string, LedgerRole>();
+  const countMap = new Map<string, number>();
   for (const m of memberships ?? []) {
-    roleMap.set(m.ledger_id as string, m.role as LedgerRole);
+    const ledgerId = m.ledger_id as string;
+    countMap.set(ledgerId, (countMap.get(ledgerId) ?? 0) + 1);
+    if (m.user_id === userId) roleMap.set(ledgerId, m.role as LedgerRole);
   }
 
   return rows.map((l) => ({
-    ...l,
+    id: l.id,
+    name: l.name,
+    kind: l.kind,
+    created_by: l.created_by,
+    created_at: l.created_at,
     my_role: roleMap.get(l.id) ?? 'member',
+    member_count: countMap.get(l.id) ?? null,
   }));
 }
 

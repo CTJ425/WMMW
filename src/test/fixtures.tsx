@@ -32,6 +32,7 @@ export function makeLedger(overrides: Partial<Ledger> = {}): Ledger {
     created_by: 'u-self',
     created_at: '2026-11-01T00:00:00Z',
     my_role: 'owner',
+    member_count: 1,
     ...overrides,
   };
 }
@@ -54,3 +55,17 @@ export const LocationProbe: React.FC = () => {
   const location = useLocation();
   return <p data-testid="pathname">{location.pathname}</p>;
 };
+
+/**
+ * Thenable stand-in for a supabase-js query builder: every chain method returns the
+ * same object, and awaiting it yields `result`.
+ */
+export function mockQuery<T>(result: { data: T; error: { message: string } | null }) {
+  const query: Record<string, unknown> = {};
+  for (const method of ['select', 'eq', 'neq', 'in', 'order', 'limit', 'single', 'maybeSingle']) {
+    query[method] = vi.fn(() => query);
+  }
+  query.then = (resolve: (value: typeof result) => unknown, reject?: (reason: unknown) => unknown) =>
+    Promise.resolve(result).then(resolve, reject);
+  return query;
+}

@@ -11,6 +11,8 @@ export interface Ledger {
   created_by: string;
   created_at: string;
   my_role?: LedgerRole;
+  /** Members visible to the current user; null when no member rows were returned. */
+  member_count: number | null;
 }
 
 export interface LedgerMember {
