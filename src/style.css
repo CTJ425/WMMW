@@ -1,5 +1,6 @@
 @import './styles/tokens.css';
 @import './styles/shell.css';
+@import './styles/panels.css';
 
 /* Base Reset & Box Sizing */
 *, *::before, *::after {

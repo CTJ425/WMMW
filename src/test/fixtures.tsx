@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { vi } from 'vitest';
 import { AuthContext, type AuthContextType } from '../auth/context';
-import type { Ledger } from '../lib/types';
+import type { Ledger, TransactionWithDetails } from '../lib/types';
 
 const fakeSession = {
   access_token: 'test-token',
@@ -68,4 +68,26 @@ export function mockQuery<T>(result: { data: T; error: { message: string } | nul
   query.then = (resolve: (value: typeof result) => unknown, reject?: (reason: unknown) => unknown) =>
     Promise.resolve(result).then(resolve, reject);
   return query;
+}
+
+export function makeTx(overrides: Partial<TransactionWithDetails> = {}): TransactionWithDetails {
+  return {
+    id: 't-1',
+    ledger_id: 'l-personal',
+    category_id: 'c-lunch',
+    amount: 120,
+    occurred_on: '2026-11-28',
+    note: null,
+    created_by: 'u-self',
+    recurring_rule_id: null,
+    created_at: '2026-11-28T04:00:00Z',
+    updated_at: '2026-11-28T04:00:00Z',
+    category_name: '午餐',
+    group_id: 'g-food',
+    group_name: '餐食',
+    group_color: 'g1',
+    kind: 'expense',
+    creator_name: null,
+    ...overrides,
+  };
 }
