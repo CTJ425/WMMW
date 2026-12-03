@@ -316,3 +316,70 @@
     transition: none;
   }
 }
+
+/* ---------- Toast (UpdatePrompt; artifacts/app.html .toast) ---------- */
+.toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 50;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  background: var(--shell);
+  color: var(--shell-ink);
+  border-radius: var(--r);
+  box-shadow: 0 10px 30px rgba(10, 12, 15, .3);
+  animation: toast-up .26s var(--ease);
+}
+
+.toast .sw {
+  width: 6px;
+  align-self: stretch;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.toast-text {
+  flex: 1;
+  font-size: 14px;
+}
+
+.toast button {
+  height: 32px;
+  padding: 0 12px;
+  background: none;
+  border: 1px solid var(--shell-muted);
+  border-radius: 4px;
+  color: var(--shell-ink);
+  font-weight: 700;
+}
+
+.toast :focus-visible {
+  outline-color: var(--shell-ink);
+}
+
+@keyframes toast-up {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toast {
+    bottom: 24px;
+    left: auto;
+    right: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
