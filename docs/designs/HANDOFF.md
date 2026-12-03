@@ -1,13 +1,13 @@
-# 交接文件：捷運指標系統改版（2026-12-03）
+# 交接文件：捷運指標系統改版（2026-12-03，P3 後更新）
 
 給下一個接手的 session 或開發者。先讀本文件，再依「從哪裡開始」的順序讀其他文件。
 
 ## 目前狀態
 
-- 分支 `redesign/metro`，共 20 個 commit，**尚未 push，也沒有開 PR**。工作目錄乾淨。
-- P1（外殼、token、登入、PWA）與 P2（記帳頁、數字鍵盤）程式完成，本機驗證通過。
-- 最後一次檢查：lint、typecheck、9 個測試檔共 67 個測試、build 全部通過。初始 JS 164.8 KB gzip，上限 200 KB。
-- 尚未完成：P3–P7、R1，以及 P1、P2 中需要實機或真實登入的驗證。
+- 分支 `redesign/metro`，**尚未 push，也沒有開 PR**。
+- P1（外殼、token、登入、PWA）、P2（記帳頁、數字鍵盤）、P3（明細頁、編輯面板）程式完成，本機驗證通過。
+- 最後一次檢查：lint、typecheck、11 個測試檔共 91 個測試、build 全部通過。初始 JS 164.4 KB gzip，上限 200 KB。
+- 尚未完成：P4–P7、R1，以及 P1–P3 中需要實機或真實登入的驗證。
 
 ## 從哪裡開始
 
@@ -15,9 +15,10 @@
 |---|---|---|
 | 1 | `docs/UI-SPEC.md` | UI 規格（唯一依據）；第 12 節是技術棧、階段 P1–P7、風險 |
 | 2 | `artifacts/app.html` | 互動原型，視覺與互動的對照來源；`?theme=dark`、`?ledger=family` 可切換 |
-| 3 | `docs/designs/p2-report.md` | 最近一次完成報告：驗證方式、與計畫的差異、已知限制 |
+| 3 | `docs/designs/p3-report.md` | 最近一次完成報告：驗證方式、與計畫的差異、已知限制 |
+| 3a | `docs/designs/p2-report.md` | P2 完成報告；截圖腳本的做法記在這裡 |
 | 4 | `docs/designs/p1-report.md` | P1 完成報告 |
-| 5 | `docs/designs/p1-shell.md`、`p2-entry.md` | 兩個階段的計畫；寫下一階段計畫時照這個格式 |
+| 5 | `docs/designs/p1-shell.md`、`p2-entry.md`、`p3-transactions.md` | 各階段計畫；寫下一階段計畫時照這個格式 |
 | 6 | `.impeccable/surfaces/src-components-layout-tsx.md` | 視覺方向契約 |
 
 ## 已完成
@@ -40,17 +41,24 @@
 - `src/components/Keypad.tsx`、新的 `src/pages/Home.tsx`、`src/styles/entry.css`、`src/styles/panels.css`。
 - 刪除舊記帳 CSS 與 `NumericKeypad.tsx`。
 
+### P3（commit `f7d6615`–P3 報告）
+- `src/lib/totals.ts`：`sumTotals`，明細與本月共用的月合計。**P4 的本月頁必須沿用**，這是 P3 完成條件的依據。
+- `src/lib/errors.ts`：`isNetworkError`。
+- `RouteList`：共用帳本顯示記錄者（`showCreator`），週期性交易標「週期」。
+- `src/components/TransactionSheet.tsx`、`src/styles/sheet.css`：新的編輯面板（原生 `<dialog>`），取代並刪除 `TransactionDialog`。
+- 新的 `src/pages/Transactions.tsx`、`src/styles/transactions.css`（`.page`、`.page-head`、`.totals`、`.filters`，P4 可沿用）。
+- `src/test/setup.ts` 補了 jsdom 沒有的 `showModal`、`close`。
+
 ## 未完成
 
 ### 下一個階段（擇一開始）
 
 | 項目 | 內容 | 備註 |
 |---|---|---|
-| P3 | 明細頁：月份切換、合計、篩選與搜尋、路線列表；新的編輯面板（含改帳本、刪除二次確認） | UI-SPEC 第 6、10 節；`RouteList` 已完成；完成條件是月合計與本月頁一致 |
+| P4 | 本月頁：預算進度與進度線、支出分布、趨勢，取代暫時的 `Month.tsx` | UI-SPEC 第 7 節；合計用 `sumTotals`；頁首沿用 `.page-head` 與月份切換；`BudgetPanel` 已有 compact 版 |
 | R1 | RLS 測試 | 目前不存在。`fetchLedgers` 的成員數依賴 RLS 只回傳自己帳本的成員列；必須在 P6 之前完成 |
 
 ### 之後的階段（UI-SPEC 12.1d）
-- P4：本月頁（預算進度與進度線、支出分布、趨勢），取代暫時的 `Month.tsx`。
 - P5：設定首頁、分類、預算、週期性項目、帳本管理、白名單；結束時刪除 `tokens.css` 過渡別名與舊 CSS。
 - P6：自架 Supabase、Cloudflare Tunnel、OAuth、備份還原演練；完成後刪除 `docs/SPEC.md` 第 7 節的 Cloud 網址與金鑰。
 - P7：無障礙、深色模式收尾、impeccable 最終審查、重寫 DESIGN.md、移除 `keepalive.yml`、停用 Cloud。
@@ -62,12 +70,15 @@
 4. 手機上不捲動就能按儲存；數字鍵盤不會叫出系統鍵盤。
 5. 飛航模式下儲存停用、離線橫幅出現、輸入保留。
 6. 日期欄會開啟系統日期選擇器。
+7. 編輯面板在手機由底部滑出、點遮罩可關閉、避開底部安全區；開啟時背景不捲動，鍵盤彈出時欄位不被遮住。
 
 ### 已知限制（已接受，記在報告中）
 - 記帳 toast 屬於記帳頁，切頁後不能再按「復原」；與「有新版本」提示同時出現時位置重疊。
 - 深色模式下，選中分類按鈕的白字在較亮群組色上對比約 2:1（UI-SPEC 5.2 規定白字），P7 處理。
 - 舊頁面底部有給舊導覽的多餘內距；`Home.tsx` 以外的舊頁面仍用舊樣式與過渡別名。
 - `/settings/budgets` 目前沒有入口，P5 加。
+- 編輯面板儲存或刪除後沒有 toast；改帳本後交易從列表消失，沒有提示移到哪本帳本。
+- `Charts`、`Budgets` 仍用舊的 `month-pager`、`summary-*` 樣式，P4 刪除。
 
 ## 工作方式（擁有者已決定）
 
@@ -87,6 +98,6 @@
 
 注意事項：
 - 本機 Node 26 內建的 `localStorage` 會蓋掉 jsdom 的，`vitest.config.ts` 已加 `--no-experimental-webstorage`。
-- 測試頁面時，未開啟的 `<dialog>` 在 jsdom 不算隱藏；`TransactionDialog` 因此只在編輯時掛載。
+- 測試頁面時，未開啟的 `<dialog>` 在 jsdom 不算隱藏；`TransactionSheet` 因此只在編輯時掛載。
 - `pkill -f` 會匹配到自己的 shell 而讓指令中斷；關伺服器請用 `ss -ltnp` 找 pid 再 `kill`。
 - `.env` 有進 repo，指向 Supabase Cloud；測試已全域 mock，不會連線。
