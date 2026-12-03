@@ -2,6 +2,7 @@
 @import './styles/shell.css';
 @import './styles/panels.css';
 @import './styles/entry.css';
+@import './styles/sheet.css';
 
 /* Base Reset & Box Sizing */
 *, *::before, *::after {
@@ -370,60 +371,6 @@ button, input, select, textarea {
   background-color: var(--income);
   color: var(--on-income);
   border-color: var(--income);
-}
-
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.category-card-btn {
-  min-height: 64px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--rule);
-  background-color: color-mix(in oklab, var(--cat-color) 10%, var(--surface));
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 4px 8px;
-  position: relative;
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-
-.category-card-btn:hover {
-  border-color: var(--rule-strong);
-}
-
-.category-card-btn.selected {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-
-.category-tile-chip {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-chip);
-}
-
-.category-label {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink);
-  text-align: center;
-  line-height: 1.25;
-}
-
-/* Date and Note Row */
-.date-note-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
 }
 
 /* Text link */
@@ -943,15 +890,6 @@ button, input, select, textarea {
   gap: 4px;
 }
 
-.field-date-col {
-  flex: 0 0 auto;
-}
-
-.field-note-col {
-  flex: 1;
-  min-width: 0;
-}
-
 .field-label {
   font-size: 13px;
   font-weight: 700;
@@ -990,7 +928,6 @@ button, input, select, textarea {
 
 .btn-primary,
 .btn-secondary,
-.btn-danger-outline,
 .btn-danger-solid {
   min-height: 40px;
   padding: 0 14px;
@@ -1024,16 +961,6 @@ button, input, select, textarea {
   background-color: var(--surface-sub);
 }
 
-.btn-danger-outline {
-  background-color: var(--surface);
-  color: var(--over);
-  border: 1px solid var(--over);
-}
-
-.btn-danger-outline:hover:not(:disabled) {
-  background-color: color-mix(in oklab, var(--over) 8%, var(--surface));
-}
-
 .btn-danger-solid {
   background-color: var(--over);
   color: #ffffff;
@@ -1042,7 +969,6 @@ button, input, select, textarea {
 
 .btn-primary:disabled,
 .btn-secondary:disabled,
-.btn-danger-outline:disabled,
 .btn-danger-solid:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -1070,62 +996,11 @@ button, input, select, textarea {
   overscroll-behavior: contain;
 }
 
-.draft-dialog-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background-color: var(--surface-sub);
-  border-bottom: 1px solid var(--rule);
-}
-
-.draft-dialog-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.draft-dialog-close {
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  background-color: var(--surface);
-  color: var(--ink-2);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.draft-dialog-close:hover {
-  color: var(--ink);
-  border-color: var(--rule-strong);
-}
-
 .draft-dialog-body {
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.draft-dialog-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-top: 6px;
-  border-top: 1px solid var(--rule);
-}
-
-.delete-confirm-group,
-.dialog-right-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* Management Pages (Categories, Budgets, Ledgers, Whitelist, Recurring) */

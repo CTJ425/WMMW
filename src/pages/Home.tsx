@@ -6,7 +6,7 @@ import { useLedger } from '../components/ledgerContext';
 import { Icon } from '../components/Icon';
 import { Keypad } from '../components/Keypad';
 import { RouteList } from '../components/RouteList';
-import { TransactionDialog } from '../components/TransactionDialog';
+import { TransactionSheet } from '../components/TransactionSheet';
 import { isNetworkError } from '../lib/errors';
 import {
   createTransaction,
@@ -591,7 +591,7 @@ export const Home: React.FC = () => {
       )}
 
       {editingTx && (
-        <TransactionDialog
+        <TransactionSheet
           transaction={editingTx}
           ledgers={ledgers}
           onClose={() => setEditingTx(null)}

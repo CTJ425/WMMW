@@ -34,6 +34,7 @@
   --over-tint: #FCE8EA;
   --income: #00805A;
   --income-ink: #FFFFFF;
+  --sheet-shadow: 0 -8px 32px rgba(15, 20, 26, .18);
 
   /* Raw ledger line colours */
   --personal: #0070BD;
@@ -94,6 +95,7 @@
   --over-tint: #3A1C20;
   --income: #33C48F;
   --income-ink: #0B0D10;
+  --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, .5);
 
   --personal: #4AA3E8;
   --personal-ink: #0B0D10;
@@ -137,6 +139,7 @@
     --over-tint: #3A1C20;
     --income: #33C48F;
     --income-ink: #0B0D10;
+    --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, .5);
 
     --personal: #4AA3E8;
     --personal-ink: #0B0D10;

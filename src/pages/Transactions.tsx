@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLedger } from '../components/ledgerContext';
 import { Slip, SlipRow } from '../components/Slip';
-import { TransactionDialog } from '../components/TransactionDialog';
+import { TransactionSheet } from '../components/TransactionSheet';
 import { fetchCategories, fetchTransactionsRange } from '../lib/api';
 import {
   formatAmount,
@@ -255,11 +255,13 @@ export const Transactions: React.FC = () => {
         })
       )}
 
-      <TransactionDialog
-        transaction={editingTx}
-        ledgers={ledgers}
-        onClose={() => setEditingTx(null)}
-      />
+      {editingTx && (
+        <TransactionSheet
+          transaction={editingTx}
+          ledgers={ledgers}
+          onClose={() => setEditingTx(null)}
+        />
+      )}
     </div>
   );
 };
