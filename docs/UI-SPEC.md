@@ -74,10 +74,12 @@
 | g2 | `#D98200` | `#F0A43A` |
 | g3 | `#008659` | `#33B884` |
 | g4 | `#7A4FB0` | `#A783DB` |
-| g5 | `#A0662A` | `#C99257` |
-| g6 | `#0C8C99` | `#36B5C2` |
-| g7 | `#6E8B1F` | `#9DBB4A` |
-| g8 | `#C2307A` | `#E5679F` |
+| g5 | `#C2307A` | `#E5679F` |
+| g6 | `#6E8B1F` | `#9DBB4A` |
+| g7 | `#0C8C99` | `#36B5C2` |
+| g8 | `#A0662A` | `#C99257` |
+
+鍵的順序沿用舊色票的色相順序（藍、橙、綠、紫、桃紅、草綠、青綠、棕），資料庫裡已選的群組色只會變深淺，不會換色相。
 
 群組色只出現在分類按鈕的色塊、交易列色塊、預算／分布的色塊、分布堆疊條、分類管理的群組色帶。
 
@@ -86,7 +88,7 @@
 ### 2.2 深淺色
 
 - 預設跟隨系統的 `prefers-color-scheme`。
-- 設定 →「外觀」可以選自動、淺色、深色；選定後寫入根元素的 `data-theme`。此功能沿用現有的 `src/lib/theme.ts`。
+- 設定 →「外觀」可以選自動、淺色、深色；選定後由現有的 `src/lib/theme.ts` 改寫 `<meta name="color-scheme">` 的 content；`index.html` 的 inline script 在首次繪製前套用已存的選擇。token 以 `:root:has(> head > meta[name="color-scheme"][content="dark"])` 與 `prefers-color-scheme` 兩個分支切換深色（`src/styles/tokens.css`）。
 - 兩種模式的對比都需符合 WCAG AA：內文至少 4.5:1，大字至少 3:1。
 
 ### 2.3 字體
@@ -461,8 +463,10 @@
 ### 12.1b PWA
 
 - 改用 `vite-plugin-pwa`（Workbox），依 build 結果產生預快取清單；移除手寫的 `public/sw.js`。
-- 導覽請求使用 network-first，失敗時回傳快取的 `index.html`。不快取 `api.<domain>` 的任何請求。
-- 有新版本時顯示 toast「有新版本」與「更新」按鈕；按下後啟用新的 service worker 並重新載入。
+- App 外殼全部預快取，導覽請求回傳快取的 `index.html`。不設定 runtime 快取，所以 `api.<domain>` 的請求一律不經 service worker。
+  - 不採 network-first：主畫面 PWA 從背景回到前景時不會發出導覽請求，network-first 也無法保證拿到新版。
+- 有新版本時顯示 toast「有新版本」與「更新」、「稍後」兩個按鈕。「更新」啟用新的 service worker 並重新載入；「稍後」只隱藏到 App 下次回到前景。
+- App 每次回到前景都檢查更新：已有等待中的新版就再次提示，否則向伺服器檢查。
 - 圖示：PNG 192、512、maskable 512、`apple-touch-icon` 180。`theme_color` 與 `background_color` 使用 `--shell`（`#23272D`）。
 - iOS：`apple-mobile-web-app-capable`；狀態列為 `black-translucent`，頂欄加上 `env(safe-area-inset-top)`。
 - 連不上 API 時，在頂欄下方顯示錯誤列「伺服器暫時無法連線」，並保留記帳頁已輸入的內容。
@@ -483,7 +487,7 @@
 
 | 階段 | 內容 | 完成條件 |
 |---|---|---|
-| P1 | Token、外殼（頂欄、色帶、分頁列、側欄、帳本選單）、登入頁、Icon、PWA 更新機制與圖示 | 360、390、1280px 截圖與原型一致；切換帳本時三處一起換色；iPhone（Safari 與主畫面 PWA）、Android（Chrome 與 PWA）實機登入、重新整理後維持登入 |
+| P1 | Token、外殼（頂欄、色帶、分頁列、側欄、帳本選單）、登入頁、Icon、PWA 更新機制與圖示 | 360、390、1280px 截圖與原型一致；切換帳本時頂欄色帶、側欄色帶與帳本按鈕色條一起換色（儲存按鈕在 P2、明細路線在 P3 加入）；iPhone（Safari 與主畫面 PWA）、Android（Chrome 與 PWA）實機登入、重新整理後維持登入 |
 | P2 | 記帳頁、數字鍵盤（手機與桌機）、toast 與復原、本月剩餘列、連線中斷提示 | 手機 390×844 不捲動即可儲存；算式規則有單元測試；復原會刪除那筆交易；斷網時保留已輸入內容 |
 | P3 | 明細路線、篩選與搜尋、編輯面板（含改帳本、刪除二次確認） | 月合計與本月頁數字一致 |
 | P4 | 本月頁：預算進度與進度線、支出分布、支出趨勢 | 數字與明細、SQL 查詢結果一致 |
@@ -492,6 +496,11 @@
 | P7 | 收尾：無障礙、深色模式、impeccable 最終審查、重寫 DESIGN.md、移除 `keepalive.yml`、停用 Cloud 專案 | 最終審查結果為 ship |
 
 - P1–P5 連現有的 Supabase Cloud 開發。
+- 後端相容規則（P2–P6）：
+  - 「有新版本」提示可以被延後，舊版前端可能還會使用一段時間，所以後端必須相容前一版前端。
+  - Migration 與 RPC 採 expand → contract：先新增欄位或函式並保留舊的；確認所有前端都已更新後，才在之後的 migration 移除舊的。
+  - 一律先部署 migration，再部署前端。
+  - P6 從 Cloud 切換到自架時，先停用 Cloud 的寫入，再切換前端的 `VITE_SUPABASE_URL`。
 - P6 主要是擁有者在家中機器上的操作，可以和 P1–P5 同時進行。
 
 ### 12.1e 風險清單
