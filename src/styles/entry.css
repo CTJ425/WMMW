@@ -123,7 +123,8 @@
   gap: 7px;
   min-width: 0;
   height: 42px;
-  padding: 0 8px;
+  /* Narrow right padding: four-character names fit before the ellipsis, as in the prototype. */
+  padding: 0 2px 0 8px;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--rule);

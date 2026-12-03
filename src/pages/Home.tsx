@@ -503,6 +503,13 @@ export const Home: React.FC = () => {
                       <div className={`fill${over ? ' is-over' : ''}`} style={{ width: `${usedPct}%` }} />
                       <div className="pace" style={{ left: `${pacePct}%` }} />
                     </div>
+                    <div className="pace-label num">
+                      <span>已用 {Math.round((spent / totalBudget.amount) * 100)}%</span>
+                      <span>
+                        今天進度 {Math.round(pacePct)}%（照進度應用{' '}
+                        {formatAmount(Math.round((totalBudget.amount * pacePct) / 100))}）
+                      </span>
+                    </div>
                   </>
                 );
               })()}

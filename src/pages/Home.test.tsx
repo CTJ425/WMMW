@@ -375,6 +375,9 @@ describe('Home desktop overview', () => {
 
     const budgets = screen.getByRole('region', { name: '11 月預算' });
     expect(within(budgets).getByText('還有 2 天')).toBeInTheDocument();
+    // 4,500 of 20,000 used; day 28 of 30 is 93%, so the pace amount is 18,667.
+    await vi.waitFor(() => expect(within(budgets).getByText('已用 23%')).toBeInTheDocument());
+    expect(within(budgets).getByText('今天進度 93%（照進度應用 18,667）')).toBeInTheDocument();
     await vi.waitFor(() => {
       const rows = within(budgets).getAllByTestId('budget-row');
       expect(rows.map((r) => r.textContent?.slice(0, 2))).toEqual(['交通', '娛樂', '餐食']);
