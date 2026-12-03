@@ -1079,42 +1079,101 @@ button, input, select, textarea {
 }
 
 /* ==========================================================================
-   Login Page Styling
+   Login Page — docs/UI-SPEC.md §9, artifacts/app.html loginScreen()
    ========================================================================== */
 
-.login-wrapper {
+.login {
   min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--shell);
+  color: var(--shell-ink);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+}
+
+.login-lines {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.login-lines span {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.login-line-personal {
+  width: 72%;
+  background: var(--personal);
+}
+
+.login-line-family {
+  width: 48%;
+  background: var(--family);
+}
+
+.login h1 {
+  margin: 0 0 6px;
+  font-size: 32px;
+  letter-spacing: .06em;
+}
+
+.login-tagline {
+  margin: 0 0 28px;
+  color: var(--shell-muted);
+}
+
+/* Fixed white button on the charcoal shell in both themes, as in the prototype. */
+.login-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-}
-
-.login-slip {
-  max-width: 380px;
+  gap: 8px;
   width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: var(--r);
+  background: #FFFFFF;
+  color: #1A1E23;
+  font-size: 16px;
+  font-weight: 500;
 }
 
-.login-header {
-  background-color: var(--shell);
-  color: var(--shell-ink);
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--shell-border);
+.login-btn:disabled {
+  cursor: default;
+  opacity: .7;
 }
 
-.login-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.login :focus-visible {
+  outline-color: var(--shell-ink);
 }
 
-.login-content {
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.login-error {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--over-tint);
+  color: var(--over);
+  font-size: 14px;
+  font-weight: 500;
 }
+
+.login-note {
+  display: block;
+  margin-top: 16px;
+  color: var(--shell-muted);
+  font-size: 13px;
+}
+
+
+
+
+
 
 .not-found-body {
   padding: 24px 16px;
@@ -1127,49 +1186,10 @@ button, input, select, textarea {
   font-size: 14px;
 }
 
-.login-desc {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink-2);
-  line-height: 1.5;
-  text-align: center;
-}
 
-.google-auth-btn {
-  background-color: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-control);
-  height: 48px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
 
-.google-auth-btn:hover:not(:disabled) {
-  background-color: var(--surface-sub);
-  border-color: var(--ink);
-}
 
-.google-auth-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
 
-.login-error {
-  color: var(--over);
-  font-size: 14px;
-  font-weight: 500;
-  text-align: center;
-  line-height: 1.4;
-  margin: 0;
-}
 
 .sheet-header-right-group {
   display: inline-flex;
