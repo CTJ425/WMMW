@@ -2,10 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Icon } from '../components/Icon';
 import { useLedger } from '../components/ledgerContext';
+import { MonthBar } from '../components/MonthBar';
+import { useMonthCursor } from '../components/useMonthCursor';
 import { RouteList } from '../components/RouteList';
 import { TransactionSheet } from '../components/TransactionSheet';
 import { fetchTransactionsRange } from '../lib/api';
-import { isNetworkError } from '../lib/errors';
+import { loadErrorText } from '../lib/errors';
 import { formatAmount, getMonthEndStr, getMonthStartStr, toLocalDateStr } from '../lib/format';
 import { sumTotals } from '../lib/totals';
 import type { TransactionWithDetails } from '../lib/types';
@@ -14,22 +16,14 @@ import type { TransactionWithDetails } from '../lib/types';
 
 const EMPTY_TEXT = '這個條件下沒有交易。試著清除篩選或換個月份。';
 
-function loadErrorText(err: unknown) {
-  if (isNetworkError(err)) return '伺服器暫時無法連線';
-  return `明細載入失敗：${err instanceof Error ? err.message : String(err)}`;
-}
-
 export const Transactions: React.FC = () => {
   const { ledgers, currentLedger } = useLedger();
-  const now = new Date();
-  const today = toLocalDateStr(now);
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth()); // 0-indexed
+  const today = toLocalDateStr(new Date());
+  const { year, month, shift } = useMonthCursor();
   const [groupFilter, setGroupFilter] = useState('');
   const [query, setQuery] = useState('');
   const [editingTx, setEditingTx] = useState<TransactionWithDetails | null>(null);
 
-  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
   const monthStart = getMonthStartStr(year, month);
   const monthEnd = getMonthEndStr(year, month);
 
@@ -42,12 +36,6 @@ export const Transactions: React.FC = () => {
     queryFn: () => fetchTransactionsRange(currentLedger!.id, monthStart, monthEnd),
     enabled: Boolean(currentLedger?.id),
   });
-
-  const shiftMonth = (delta: number) => {
-    const d = new Date(year, month + delta, 1);
-    setYear(d.getFullYear());
-    setMonth(d.getMonth());
-  };
 
   // Totals cover the whole month so they match 本月; filters only narrow the list.
   const totals = useMemo(() => sumTotals(transactions), [transactions]);
@@ -77,29 +65,13 @@ export const Transactions: React.FC = () => {
     <div className="page">
       {error && (
         <p className="page-error" role="alert">
-          {loadErrorText(error)}
+          {loadErrorText(error, '明細')}
         </p>
       )}
 
       <div className="page-head">
         <h1 className="title">明細</h1>
-        <div className="month-bar">
-          <button type="button" className="icon-btn" aria-label="上個月" onClick={() => shiftMonth(-1)}>
-            <Icon name="left" />
-          </button>
-          <span className="m num" aria-live="polite">
-            {year} 年 {month + 1} 月
-          </span>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="下個月"
-            disabled={isCurrentMonth}
-            onClick={() => shiftMonth(1)}
-          >
-            <Icon name="right" />
-          </button>
-        </div>
+        <MonthBar year={year} month={month} onShift={shift} />
       </div>
 
       <div className="panel totals num" role="group" aria-label="月份合計">

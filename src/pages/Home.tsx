@@ -6,6 +6,7 @@ import { useLedger } from '../components/ledgerContext';
 import { Icon } from '../components/Icon';
 import { Keypad } from '../components/Keypad';
 import { RouteList } from '../components/RouteList';
+import { BudgetPanel } from '../components/BudgetPanel';
 import { TransactionSheet } from '../components/TransactionSheet';
 import { isNetworkError } from '../lib/errors';
 import {
@@ -25,7 +26,6 @@ import {
   toLocalDateStr,
 } from '../lib/format';
 import type {
-  BudgetRow,
   CategoryWithGroup,
   EntryKind,
   GroupColorCode,
@@ -79,62 +79,10 @@ function groupCategories(categories: CategoryWithGroup[], kind: EntryKind): Cate
   return sections;
 }
 
-interface BudgetLine {
-  id: string;
-  name: string;
-  color: string;
-  used: number;
-  limit: number;
-}
-
-function budgetLines(
-  budgets: BudgetRow[],
-  transactions: TransactionWithDetails[],
-  categories: CategoryWithGroup[],
-): BudgetLine[] {
-  const groupInfo = new Map<string, { name: string; color: GroupColorCode }>();
-  for (const tx of transactions) groupInfo.set(tx.group_id, { name: tx.group_name, color: tx.group_color });
-  for (const c of categories) groupInfo.set(c.group.id, { name: c.group.name, color: c.group.color });
-  const categoryInfo = new Map(categories.map((c) => [c.id, c]));
-
-  const byGroup = new Map<string, number>();
-  const byCategory = new Map<string, number>();
-  for (const tx of transactions) {
-    if (tx.kind !== 'expense') continue;
-    byGroup.set(tx.group_id, (byGroup.get(tx.group_id) ?? 0) + tx.amount);
-    byCategory.set(tx.category_id, (byCategory.get(tx.category_id) ?? 0) + tx.amount);
-  }
-
-  return budgets.flatMap((b): BudgetLine[] => {
-    if (b.group_id) {
-      const g = groupInfo.get(b.group_id);
-      return [{
-        id: b.id,
-        name: g?.name ?? '群組',
-        color: getGroupCssVar(g?.color ?? 'g8'),
-        used: byGroup.get(b.group_id) ?? 0,
-        limit: b.amount,
-      }];
-    }
-    if (b.category_id) {
-      const c = categoryInfo.get(b.category_id);
-      return [{
-        id: b.id,
-        name: c?.name ?? '分類',
-        color: getGroupCssVar(c?.group.color ?? 'g8'),
-        used: byCategory.get(b.category_id) ?? 0,
-        limit: b.amount,
-      }];
-    }
-    return [];
-  });
-}
-
 export const Home: React.FC = () => {
   const { user } = useAuth();
   const { ledgers, currentLedger, isLoadingLedgers, ledgerError, isOffline } = useLedger();
   const queryClient = useQueryClient();
-  const budgetHeadingId = useId();
   const recentHeadingId = useId();
 
   const [kind, setKind] = useState<EntryKind>('expense');
@@ -151,7 +99,6 @@ export const Home: React.FC = () => {
   const today = toLocalDateStr(now);
   const monthStart = getMonthStartStr(now.getFullYear(), now.getMonth());
   const monthEnd = getMonthEndStr(now.getFullYear(), now.getMonth());
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const ledgerId = currentLedger?.id;
   const transactionsKey = ['transactions', ledgerId, monthStart, monthEnd];
 
@@ -211,13 +158,6 @@ export const Home: React.FC = () => {
     [monthTransactions],
   );
   const totalBudget = monthBudgets?.find((b) => !b.group_id && !b.category_id) ?? null;
-  const topBudgetLines = useMemo(
-    () =>
-      budgetLines(monthBudgets ?? [], monthTransactions ?? [], categories)
-        .sort((a, b) => b.used / b.limit - a.used / a.limit)
-        .slice(0, 3),
-    [monthBudgets, monthTransactions, categories],
-  );
 
   const amount = evaluate(expr);
   const pending = hasOperator(expr);
@@ -310,7 +250,6 @@ export const Home: React.FC = () => {
 
   const ledgerName = currentLedger?.name ?? '載入中...';
   const recent = (monthTransactions ?? []).slice(0, 6);
-  const monthNumber = now.getMonth() + 1;
 
   return (
     <div className="home-desk">
@@ -469,88 +408,14 @@ export const Home: React.FC = () => {
       </form>
 
       <div className="overview">
-        <section className="panel" aria-labelledby={budgetHeadingId}>
-          <div className="panel-head">
-            <h2 className="sec" id={budgetHeadingId}>
-              {monthNumber} 月預算
-            </h2>
-            <span className="aside">還有 {daysInMonth - now.getDate()} 天</span>
-          </div>
-          {totalBudget ? (
-            <div className="big-remain">
-              {(() => {
-                const over = spent > totalBudget.amount;
-                const usedPct = Math.min(100, (spent / totalBudget.amount) * 100);
-                const pacePct = (now.getDate() / daysInMonth) * 100;
-                return (
-                  <>
-                    <div className={`v num${over ? ' over' : ''}`}>
-                      {over
-                        ? `超支 ${formatAmount(spent - totalBudget.amount)}`
-                        : formatAmount(totalBudget.amount - spent)}
-                      <small>
-                        {over ? '' : '剩餘 · '}已用 {formatAmount(spent)} / {formatAmount(totalBudget.amount)}
-                      </small>
-                    </div>
-                    <div
-                      className="track"
-                      role="img"
-                      aria-label={`已用 ${Math.round(usedPct)}%，今天的進度線在 ${Math.round(pacePct)}%`}
-                    >
-                      <div className={`fill${over ? ' is-over' : ''}`} style={{ width: `${usedPct}%` }} />
-                      <div className="pace" style={{ left: `${pacePct}%` }} />
-                    </div>
-                    <div className="pace-label num">
-                      <span>已用 {Math.round((spent / totalBudget.amount) * 100)}%</span>
-                      <span>
-                        今天進度 {Math.round(pacePct)}%（照進度應用{' '}
-                        {formatAmount(Math.round((totalBudget.amount * pacePct) / 100))}）
-                      </span>
-                    </div>
-                  </>
-                );
-              })()}
-            </div>
-          ) : (
-            !monthBudgets?.length && (
-              <div className="empty-box">
-                尚未設定本月預算
-                <br />
-                <Link to="/settings/budgets">設定預算</Link>
-              </div>
-            )
-          )}
-          {topBudgetLines.map((line) => {
-            const over = line.used > line.limit;
-            return (
-              <div key={line.id} className={`brow${over ? ' is-over' : ''}`} data-testid="budget-row">
-                <div className="brow-top">
-                  <span className="nm">
-                    <span className="chip" style={{ background: line.color }} aria-hidden="true" />
-                    {line.name}
-                    {over && <span className="tag-over">超支 {formatAmount(line.used - line.limit)}</span>}
-                  </span>
-                  <span className="v num">
-                    {formatAmount(line.used)} / {formatAmount(line.limit)}
-                  </span>
-                </div>
-                <div className="track">
-                  <div
-                    className={`fill${over ? ' is-over' : ''}`}
-                    style={{ width: `${Math.min(100, (line.used / line.limit) * 100)}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-          {monthBudgets && monthBudgets.length > 0 && (
-            <div className="brow brow-foot">
-              <Link to="/month" className="btn btn-sm">
-                看本月全部
-              </Link>
-            </div>
-          )}
-        </section>
+        <BudgetPanel
+          year={now.getFullYear()}
+          month={now.getMonth()}
+          budgets={monthBudgets ?? []}
+          transactions={monthTransactions ?? []}
+          categories={categories}
+          compact
+        />
 
         <section className="panel" aria-labelledby={recentHeadingId}>
           <div className="panel-head">
