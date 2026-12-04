@@ -14,7 +14,6 @@ vi.mock('./pages/Home', async () => (await import('./test/pageStub')).pageStub('
 vi.mock('./pages/Transactions', async () => (await import('./test/pageStub')).pageStub('Transactions'));
 vi.mock('./pages/Categories', async () => (await import('./test/pageStub')).pageStub('Categories'));
 vi.mock('./pages/Budgets', async () => (await import('./test/pageStub')).pageStub('Budgets'));
-vi.mock('./pages/Charts', async () => (await import('./test/pageStub')).pageStub('Charts'));
 vi.mock('./pages/Month', async () => (await import('./test/pageStub')).pageStub('Month'));
 vi.mock('./pages/Settings', async () => (await import('./test/pageStub')).pageStub('Settings'));
 vi.mock('./pages/LedgersSettings', async () => (await import('./test/pageStub')).pageStub('LedgersSettings'));
