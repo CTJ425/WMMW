@@ -51,11 +51,19 @@ export const TrendChart: React.FC<{ points: TrendPoint[] }> = ({ points }) => {
               {axisValue(t)}
             </text>
           ))}
-          {points.map((p, i) => (
-            <text key={p.key} x={x(i)} y={H - 8} textAnchor="middle">
-              {p.label}
-            </text>
-          ))}
+          {points.map((p, i) =>
+            // The last label ends inside the right padding so 「2026 至今」 is not clipped;
+            // short labels such as 「11月」 still sit roughly under their point.
+            i === last && points.length > 1 ? (
+              <text key={p.key} x={x(i) + PAD.r - 2} y={H - 8} textAnchor="end">
+                {p.label}
+              </text>
+            ) : (
+              <text key={p.key} x={x(i)} y={H - 8} textAnchor="middle">
+                {p.label}
+              </text>
+            ),
+          )}
         </g>
         {points.length > 1 && (
           <polyline className="ln" points={xy.map((p) => p.join(',')).join(' ')} />
