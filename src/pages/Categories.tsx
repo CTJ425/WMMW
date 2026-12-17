@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Icon } from '../components/Icon';
 import { useLedger } from '../components/ledgerContext';
-import { Slip } from '../components/Slip';
 import {
   createCategory,
   createCategoryGroup,
@@ -11,6 +11,7 @@ import {
   updateCategory,
   updateCategoryGroup,
 } from '../lib/api';
+import { loadErrorText } from '../lib/errors';
 import { GROUP_COLOR_OPTIONS, getGroupCssVar } from '../lib/format';
 import type { Category, CategoryGroup, EntryKind, GroupColorCode } from '../lib/types';
 
@@ -20,24 +21,32 @@ export const Categories: React.FC = () => {
 
   const [kind, setKind] = useState<EntryKind>('expense');
   const [newGroupName, setNewGroupName] = useState('');
-  const [newGroupColor, setNewGroupColor] = useState<GroupColorCode>('g1');
-  const [newCatNames, setNewCatNames] = useState<Record<string, string>>({});
-  const [renamingGroupId, setRenamingGroupId] = useState<string | null>(null);
-  const [renameGroupVal, setRenameGroupVal] = useState('');
-  const [renamingCatId, setRenamingCatId] = useState<string | null>(null);
-  const [renameCatVal, setRenameCatVal] = useState('');
-  const [showArchived, setShowArchived] = useState(false);
+  const [newGroupColor, setNewGroupColor] = useState<GroupColorCode>('g5');
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [groupNameDraft, setGroupNameDraft] = useState('');
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [catNameDraft, setCatNameDraft] = useState('');
+  const [addingCatGroupId, setAddingCatGroupId] = useState<string | null>(null);
+  const [newCatName, setNewCatName] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const ledgerId = currentLedger?.id ?? '';
 
-  const { data: groups = [], isLoading: loadingGroups } = useQuery({
+  const {
+    data: groups = [],
+    isLoading: loadingGroups,
+    error: groupsError,
+  } = useQuery({
     queryKey: ['category_groups', ledgerId],
     queryFn: () => fetchCategoryGroups(ledgerId),
     enabled: Boolean(ledgerId),
   });
 
-  const { data: categories = [], isLoading: loadingCats } = useQuery({
+  const {
+    data: categories = [],
+    isLoading: loadingCats,
+    error: catsError,
+  } = useQuery({
     queryKey: ['categories', ledgerId],
     queryFn: () => fetchCategories(ledgerId),
     enabled: Boolean(ledgerId),
@@ -52,21 +61,23 @@ export const Categories: React.FC = () => {
   const kindGroups = useMemo(
     () =>
       groups
-        .filter((g) => g.kind === kind && (showArchived || !g.archived_at))
+        .filter((g) => g.kind === kind)
         .sort((a, b) => a.sort_order - b.sort_order),
-    [groups, kind, showArchived],
+    [groups, kind],
   );
 
   const catsByGroup = useMemo(() => {
     const map = new Map<string, Category[]>();
     for (const c of categories) {
-      if (!showArchived && c.archived_at) continue;
       const list = map.get(c.group_id) ?? [];
       list.push(c);
       map.set(c.group_id, list);
     }
+    for (const list of map.values()) {
+      list.sort((a, b) => a.sort_order - b.sort_order);
+    }
     return map;
-  }, [categories, showArchived]);
+  }, [categories]);
 
   const addGroupMut = useMutation({
     mutationFn: async () => {
@@ -104,8 +115,9 @@ export const Categories: React.FC = () => {
         sort_order: maxOrder + 10,
       });
     },
-    onSuccess: (_data, vars) => {
-      setNewCatNames((prev) => ({ ...prev, [vars.groupId]: '' }));
+    onSuccess: () => {
+      setNewCatName('');
+      setAddingCatGroupId(null);
       setErrorMsg(null);
       invalidate();
     },
@@ -119,7 +131,7 @@ export const Categories: React.FC = () => {
       await updateCategoryGroup(id, { name: trimmed });
     },
     onSuccess: () => {
-      setRenamingGroupId(null);
+      setErrorMsg(null);
       invalidate();
     },
     onError: (err) => setErrorMsg(err instanceof Error ? err.message : '改名失敗'),
@@ -132,7 +144,8 @@ export const Categories: React.FC = () => {
       await updateCategory(id, { name: trimmed });
     },
     onSuccess: () => {
-      setRenamingCatId(null);
+      setEditingCatId(null);
+      setErrorMsg(null);
       invalidate();
     },
     onError: (err) => setErrorMsg(err instanceof Error ? err.message : '改名失敗'),
@@ -144,7 +157,11 @@ export const Categories: React.FC = () => {
         archived_at: group.archived_at ? null : new Date().toISOString(),
       });
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      setErrorMsg(null);
+      invalidate();
+    },
+    onError: (err) => setErrorMsg(err instanceof Error ? err.message : '更新失敗'),
   });
 
   const toggleArchiveCat = useMutation({
@@ -153,8 +170,23 @@ export const Categories: React.FC = () => {
         archived_at: cat.archived_at ? null : new Date().toISOString(),
       });
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      setEditingCatId(null);
+      setErrorMsg(null);
+      invalidate();
+    },
+    onError: (err) => setErrorMsg(err instanceof Error ? err.message : '更新失敗'),
   });
+
+  const recolorGroup = async (groupId: string, color: GroupColorCode) => {
+    try {
+      await updateCategoryGroup(groupId, { color });
+      setErrorMsg(null);
+      invalidate();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : '更換顏色失敗');
+    }
+  };
 
   const moveGroup = async (index: number, delta: -1 | 1) => {
     const targetIdx = index + delta;
@@ -163,11 +195,16 @@ export const Categories: React.FC = () => {
     const b = kindGroups[targetIdx];
     const aOrder = a.sort_order === b.sort_order ? (index + 1) * 10 : a.sort_order;
     const bOrder = a.sort_order === b.sort_order ? (targetIdx + 1) * 10 : b.sort_order;
-    await Promise.all([
-      updateCategoryGroup(a.id, { sort_order: bOrder }),
-      updateCategoryGroup(b.id, { sort_order: aOrder }),
-    ]);
-    invalidate();
+    try {
+      await Promise.all([
+        updateCategoryGroup(a.id, { sort_order: bOrder }),
+        updateCategoryGroup(b.id, { sort_order: aOrder }),
+      ]);
+      setErrorMsg(null);
+      invalidate();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : '調整順序失敗');
+    }
   };
 
   const moveCat = async (list: Category[], index: number, delta: -1 | 1) => {
@@ -177,91 +214,340 @@ export const Categories: React.FC = () => {
     const b = list[targetIdx];
     const aOrder = a.sort_order === b.sort_order ? (index + 1) * 10 : a.sort_order;
     const bOrder = a.sort_order === b.sort_order ? (targetIdx + 1) * 10 : b.sort_order;
-    await Promise.all([
-      updateCategory(a.id, { sort_order: bOrder }),
-      updateCategory(b.id, { sort_order: aOrder }),
-    ]);
-    invalidate();
+    try {
+      await Promise.all([
+        updateCategory(a.id, { sort_order: bOrder }),
+        updateCategory(b.id, { sort_order: aOrder }),
+      ]);
+      setErrorMsg(null);
+      invalidate();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : '調整順序失敗');
+    }
   };
 
+  const loadErr = groupsError ?? catsError;
+  const alertText = errorMsg ?? (loadErr ? loadErrorText(loadErr, '分類') : null);
+
   return (
-    <div className="page-centered-container">
-      <div className="page-header-row">
-        <div className="page-breadcrumb">
-          <Link to="/settings" className="sheet-header-link">
-            ← 設定
+    <div className="page">
+      <div className="page-head">
+        <div className="sub-head">
+          <Link to="/settings" className="icon-btn" aria-label="返回設定">
+            <Icon name="left" />
           </Link>
-          <h1 className="page-title">分類管理</h1>
+          <h1 className="title">分類</h1>
         </div>
-
-        <label className="inline-check-label">
-          <input
-            type="checkbox"
-            checked={showArchived}
-            onChange={(e) => setShowArchived(e.target.checked)}
-          />
-          <span>顯示已封存</span>
-        </label>
+        <div className="seg" role="group" aria-label="收支">
+          <button
+            type="button"
+            aria-pressed={kind === 'expense'}
+            onClick={() => {
+              setKind('expense');
+              setEditingGroupId(null);
+              setEditingCatId(null);
+              setAddingCatGroupId(null);
+            }}
+          >
+            支出
+          </button>
+          <button
+            type="button"
+            data-kind="income"
+            aria-pressed={kind === 'income'}
+            onClick={() => {
+              setKind('income');
+              setEditingGroupId(null);
+              setEditingCatId(null);
+              setAddingCatGroupId(null);
+            }}
+          >
+            收入
+          </button>
+        </div>
       </div>
 
-      <p className="helper-note">
-        目前帳本：{currentLedger?.name ?? '載入中...'}。封存群組或分類時，歷史交易與報表紀錄仍會完整保留。
-      </p>
-
-      <div className="segmented-control" role="group" aria-label="切換分類種類">
-        <button
-          type="button"
-          className={`segmented-btn ${kind === 'expense' ? 'active-expense' : ''}`}
-          aria-pressed={kind === 'expense'}
-          onClick={() => setKind('expense')}
-        >
-          支出分類
-        </button>
-        <button
-          type="button"
-          className={`segmented-btn ${kind === 'income' ? 'active-income' : ''}`}
-          aria-pressed={kind === 'income'}
-          onClick={() => setKind('income')}
-        >
-          收入分類
-        </button>
-      </div>
-
-      {errorMsg && (
-        <p className="form-error" role="alert">
-          {errorMsg}
+      {alertText && (
+        <p className="page-error" role="alert">
+          {alertText}
         </p>
       )}
 
-      {/* Add Group Form */}
-      <Slip title={kind === 'expense' ? '新增支出群組' : '新增收入群組'}>
+      <section className="panel">
+        {loadingGroups || loadingCats ? (
+          <div className="empty-box">載入中...</div>
+        ) : kindGroups.length === 0 ? (
+          <div className="empty-box">尚無分類群組</div>
+        ) : (
+          kindGroups.map((group, gIdx) => {
+            const groupCats = catsByGroup.get(group.id) ?? [];
+            const activeCount = groupCats.filter((c) => !c.archived_at).length;
+            const isArchived = Boolean(group.archived_at);
+            const isEditingGroup = editingGroupId === group.id;
+            const activeCatIdx = groupCats.findIndex((c) => c.id === editingCatId);
+            const editingCat = activeCatIdx >= 0 ? groupCats[activeCatIdx] : null;
+
+            return (
+              <div key={group.id} className="grp">
+                <div className="grp-head">
+                  <span
+                    className="line"
+                    style={{ background: getGroupCssVar(group.color) }}
+                    aria-hidden="true"
+                  />
+                  <b className={isArchived ? 'arch' : undefined}>{group.name}</b>
+                  <span className="grp-count num">{activeCount} 個分類</span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      if (isEditingGroup) {
+                        setEditingGroupId(null);
+                      } else {
+                        setEditingGroupId(group.id);
+                        setGroupNameDraft(group.name);
+                      }
+                    }}
+                  >
+                    {isEditingGroup ? '完成' : '編輯'}
+                  </button>
+                </div>
+
+                {isEditingGroup && (
+                  <div className="grp-edit">
+                    <form
+                      className="inline-bar"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        renameGroupMut.mutate({ id: group.id, name: groupNameDraft });
+                      }}
+                    >
+                      <label className="field">
+                        <span className="vh">修改群組名稱</span>
+                        <input
+                          type="text"
+                          aria-label="修改群組名稱"
+                          maxLength={30}
+                          value={groupNameDraft}
+                          onChange={(e) => setGroupNameDraft(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        className="btn btn-sm primary"
+                        disabled={renameGroupMut.isPending || !groupNameDraft.trim()}
+                      >
+                        儲存
+                      </button>
+                    </form>
+
+                    {kind === 'expense' && (
+                      <div className="swatches" role="group" aria-label={`${group.name} 顏色`}>
+                        {GROUP_COLOR_OPTIONS.map((c) => (
+                          <button
+                            key={c.code}
+                            type="button"
+                            className={`swatch ${group.color === c.code ? 'on' : ''}`}
+                            style={{ background: getGroupCssVar(c.code) }}
+                            aria-label={`${group.name} 改為 ${c.label}`}
+                            aria-pressed={group.color === c.code}
+                            onClick={() => void recolorGroup(group.id, c.code)}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="inline-bar">
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={gIdx === 0}
+                        aria-label={`上移 ${group.name}`}
+                        onClick={() => void moveGroup(gIdx, -1)}
+                      >
+                        ↑ 上移
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={gIdx === kindGroups.length - 1}
+                        aria-label={`下移 ${group.name}`}
+                        onClick={() => void moveGroup(gIdx, 1)}
+                      >
+                        ↓ 下移
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={toggleArchiveGroup.isPending}
+                        onClick={() => toggleArchiveGroup.mutate(group)}
+                      >
+                        {isArchived ? '還原' : '封存'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grp-cats">
+                  {groupCats.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`cat-chip ${cat.archived_at ? 'arch' : ''} ${
+                        editingCatId === cat.id ? 'active' : ''
+                      }`}
+                      title={cat.archived_at ? '已封存' : undefined}
+                      onClick={() => {
+                        if (editingCatId === cat.id) {
+                          setEditingCatId(null);
+                        } else {
+                          setEditingCatId(cat.id);
+                          setCatNameDraft(cat.name);
+                          setAddingCatGroupId(null);
+                        }
+                      }}
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+
+                  {!isArchived && (
+                    <button
+                      type="button"
+                      className="cat-chip add"
+                      onClick={() => {
+                        setAddingCatGroupId(addingCatGroupId === group.id ? null : group.id);
+                        setNewCatName('');
+                        setEditingCatId(null);
+                      }}
+                    >
+                      ＋ 新增分類
+                    </button>
+                  )}
+                </div>
+
+                {editingCat && (
+                  <div className="cat-edit">
+                    <form
+                      className="inline-bar"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        renameCatMut.mutate({ id: editingCat.id, name: catNameDraft });
+                      }}
+                    >
+                      <label className="field">
+                        <span className="vh">修改分類名稱</span>
+                        <input
+                          type="text"
+                          aria-label="修改分類名稱"
+                          maxLength={30}
+                          value={catNameDraft}
+                          onChange={(e) => setCatNameDraft(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        className="btn btn-sm primary"
+                        disabled={renameCatMut.isPending || !catNameDraft.trim()}
+                      >
+                        儲存
+                      </button>
+                    </form>
+                    <div className="inline-bar">
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={activeCatIdx === 0}
+                        aria-label={`上移 ${editingCat.name}`}
+                        onClick={() => void moveCat(groupCats, activeCatIdx, -1)}
+                      >
+                        ↑ 上移
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={activeCatIdx === groupCats.length - 1}
+                        aria-label={`下移 ${editingCat.name}`}
+                        onClick={() => void moveCat(groupCats, activeCatIdx, 1)}
+                      >
+                        ↓ 下移
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={toggleArchiveCat.isPending}
+                        onClick={() => toggleArchiveCat.mutate(editingCat)}
+                      >
+                        {editingCat.archived_at ? '還原' : '封存'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => setEditingCatId(null)}
+                      >
+                        關閉
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {addingCatGroupId === group.id && (
+                  <form
+                    className="cat-edit"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      addCatMut.mutate({ groupId: group.id, name: newCatName });
+                    }}
+                  >
+                    <div className="inline-bar">
+                      <label className="field">
+                        <span className="vh">在 {group.name} 新增分類</span>
+                        <input
+                          type="text"
+                          aria-label={`在 ${group.name} 新增分類`}
+                          placeholder={`在「${group.name}」新增分類`}
+                          maxLength={30}
+                          value={newCatName}
+                          onChange={(e) => setNewCatName(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        className="btn btn-sm primary"
+                        disabled={addCatMut.isPending || !newCatName.trim()}
+                      >
+                        新增
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => setAddingCatGroupId(null)}
+                      >
+                        取消
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            );
+          })
+        )}
+
         <form
-          className="inline-add-form"
+          className={`add-row ${kind === 'expense' ? 'with-swatches' : ''}`}
           onSubmit={(e) => {
             e.preventDefault();
             addGroupMut.mutate();
           }}
         >
-          <input
-            type="text"
-            aria-label="新群組名稱"
-            className="field-control inline-add-input"
-            placeholder="輸入群組名稱（例如：醫療、寵物）"
-            maxLength={30}
-            value={newGroupName}
-            onChange={(e) => setNewGroupName(e.target.value)}
-          />
-
           {kind === 'expense' && (
-            <div className="color-picker-row" role="group" aria-label="選擇群組色盤">
+            <div className="swatches" role="group" aria-label="選擇群組色盤">
               {GROUP_COLOR_OPTIONS.map((c) => (
                 <button
                   key={c.code}
                   type="button"
-                  className={`color-swatch-btn ${
-                    newGroupColor === c.code ? 'selected' : ''
-                  }`}
-                  style={{ backgroundColor: getGroupCssVar(c.code) }}
+                  className={`swatch ${newGroupColor === c.code ? 'on' : ''}`}
+                  style={{ background: getGroupCssVar(c.code) }}
                   aria-label={`顏色：${c.label}`}
                   aria-pressed={newGroupColor === c.code}
                   onClick={() => setNewGroupColor(c.code)}
@@ -270,256 +556,28 @@ export const Categories: React.FC = () => {
             </div>
           )}
 
+          <label className="field">
+            <span className="vh">新群組名稱</span>
+            <input
+              type="text"
+              placeholder="新群組名稱，例如：寵物"
+              maxLength={30}
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+            />
+          </label>
+
           <button
             type="submit"
-            className="btn-primary"
+            className="btn primary"
             disabled={addGroupMut.isPending || !newGroupName.trim()}
           >
             新增群組
           </button>
         </form>
-      </Slip>
+      </section>
 
-      {loadingGroups || loadingCats ? (
-        <Slip title="分類列表" emptyText="載入分類中..." />
-      ) : kindGroups.length === 0 ? (
-        <Slip title="分類列表" emptyText="尚無分類群組" />
-      ) : (
-        kindGroups.map((group, gIdx) => {
-          const groupCats = catsByGroup.get(group.id) ?? [];
-          const isArchived = Boolean(group.archived_at);
-
-          return (
-            <Slip
-              key={group.id}
-              title={isArchived ? `${group.name}（已封存）` : group.name}
-              headerRight={
-                <div className="row-actions-inline">
-                  <button
-                    type="button"
-                    className="mini-action-btn"
-                    onClick={() => moveGroup(gIdx, -1)}
-                    disabled={gIdx === 0}
-                    aria-label={`上移 ${group.name}`}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className="mini-action-btn"
-                    onClick={() => moveGroup(gIdx, 1)}
-                    disabled={gIdx === kindGroups.length - 1}
-                    aria-label={`下移 ${group.name}`}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    className="mini-action-btn"
-                    onClick={() => {
-                      setRenamingGroupId(group.id);
-                      setRenameGroupVal(group.name);
-                    }}
-                  >
-                    改名
-                  </button>
-                  <button
-                    type="button"
-                    className="mini-action-btn"
-                    onClick={() => toggleArchiveGroup.mutate(group)}
-                  >
-                    {isArchived ? '還原' : '封存'}
-                  </button>
-                </div>
-              }
-            >
-              {renamingGroupId === group.id && (
-                <form
-                  className="inline-edit-strip"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    renameGroupMut.mutate({ id: group.id, name: renameGroupVal });
-                  }}
-                >
-                  <input
-                    type="text"
-                    aria-label="修改群組名稱"
-                    className="field-control inline-add-input"
-                    maxLength={30}
-                    value={renameGroupVal}
-                    onChange={(e) => setRenameGroupVal(e.target.value)}
-                  />
-                  <button type="submit" className="btn-primary">
-                    儲存
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => setRenamingGroupId(null)}
-                  >
-                    取消
-                  </button>
-                </form>
-              )}
-
-              {kind === 'expense' && (
-                <div className="group-color-strip">
-                  <span className="field-label">色盤：</span>
-                  {GROUP_COLOR_OPTIONS.map((c) => (
-                    <button
-                      key={c.code}
-                      type="button"
-                      className={`color-swatch-btn ${
-                        group.color === c.code ? 'selected' : ''
-                      }`}
-                      style={{ backgroundColor: getGroupCssVar(c.code) }}
-                      aria-label={`${group.name} 改為 ${c.label}`}
-                      aria-pressed={group.color === c.code}
-                      onClick={() => {
-                        void updateCategoryGroup(group.id, { color: c.code }).then(
-                          invalidate,
-                        );
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-
-              {groupCats.length === 0 ? (
-                <div className="slip-empty">此群組尚無分類</div>
-              ) : (
-                groupCats.map((cat, cIdx) => {
-                  const catArchived = Boolean(cat.archived_at);
-                  return (
-                    <div key={cat.id} className="manage-item-row">
-                      {renamingCatId === cat.id ? (
-                        <form
-                          className="inline-edit-strip full-width"
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            renameCatMut.mutate({ id: cat.id, name: renameCatVal });
-                          }}
-                        >
-                          <input
-                            type="text"
-                            aria-label="修改分類名稱"
-                            className="field-control inline-add-input"
-                            maxLength={30}
-                            value={renameCatVal}
-                            onChange={(e) => setRenameCatVal(e.target.value)}
-                          />
-                          <button type="submit" className="btn-primary">
-                            儲存
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-secondary"
-                            onClick={() => setRenamingCatId(null)}
-                          >
-                            取消
-                          </button>
-                        </form>
-                      ) : (
-                        <>
-                          <div className="slip-row-left">
-                            <span
-                              className="slip-chip"
-                              style={{ backgroundColor: getGroupCssVar(group.color) }}
-                              aria-hidden="true"
-                            />
-                            <span
-                              className={`slip-category ${
-                                catArchived ? 'text-muted' : ''
-                              }`}
-                            >
-                              {cat.name}
-                              {catArchived ? '（已封存）' : ''}
-                            </span>
-                          </div>
-                          <div className="row-actions-inline">
-                            <button
-                              type="button"
-                              className="mini-action-btn"
-                              onClick={() => moveCat(groupCats, cIdx, -1)}
-                              disabled={cIdx === 0}
-                              aria-label={`上移 ${cat.name}`}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              type="button"
-                              className="mini-action-btn"
-                              onClick={() => moveCat(groupCats, cIdx, 1)}
-                              disabled={cIdx === groupCats.length - 1}
-                              aria-label={`下移 ${cat.name}`}
-                            >
-                              ↓
-                            </button>
-                            <button
-                              type="button"
-                              className="mini-action-btn"
-                              onClick={() => {
-                                setRenamingCatId(cat.id);
-                                setRenameCatVal(cat.name);
-                              }}
-                            >
-                              改名
-                            </button>
-                            <button
-                              type="button"
-                              className="mini-action-btn"
-                              onClick={() => toggleArchiveCat.mutate(cat)}
-                            >
-                              {catArchived ? '還原' : '封存'}
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })
-              )}
-
-              {!isArchived && (
-                <form
-                  className="inline-edit-strip"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    addCatMut.mutate({
-                      groupId: group.id,
-                      name: newCatNames[group.id] ?? '',
-                    });
-                  }}
-                >
-                  <input
-                    type="text"
-                    aria-label={`在 ${group.name} 新增分類`}
-                    className="field-control inline-add-input"
-                    placeholder={`在「${group.name}」新增分類...`}
-                    maxLength={30}
-                    value={newCatNames[group.id] ?? ''}
-                    onChange={(e) =>
-                      setNewCatNames((prev) => ({
-                        ...prev,
-                        [group.id]: e.target.value,
-                      }))
-                    }
-                  />
-                  <button
-                    type="submit"
-                    className="btn-secondary"
-                    disabled={
-                      addCatMut.isPending || !(newCatNames[group.id] ?? '').trim()
-                    }
-                  >
-                    新增
-                  </button>
-                </form>
-              )}
-            </Slip>
-          );
-        })
-      )}
+      <p className="set-foot">刪除線為已封存分類</p>
     </div>
   );
 };
