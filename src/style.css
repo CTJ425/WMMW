@@ -5,6 +5,7 @@
 @import './styles/sheet.css';
 @import './styles/transactions.css';
 @import './styles/month.css';
+@import './styles/settings.css';
 
 /* Base Reset & Box Sizing */
 *, *::before, *::after {
