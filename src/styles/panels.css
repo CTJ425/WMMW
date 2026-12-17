@@ -360,18 +360,47 @@ svg.i {
 
 .track {
   position: relative;
-  height: 8px;
+  height: 10px;
   margin-top: 14px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--sunk);
+  border: 1px solid var(--rule);
+}
+
+.track.bullet {
+  height: 16px;
+}
+
+.track.bullet-sm {
+  height: 10px;
+}
+
+/* Qualitative caution range (75%–100% of budget) */
+.bullet-zone-warn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 75%;
+  right: 0;
+  background: color-mix(in oklab, var(--over) 14%, var(--sunk));
+  border-left: 1px dashed var(--rule-2);
+  border-radius: 0 3px 3px 0;
+  pointer-events: none;
 }
 
 .track .fill {
   position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: var(--r-pill);
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 2px;
   background: var(--line);
   transition: width 0.4s var(--ease), background-color 0.2s var(--ease);
+}
+
+.track.bullet-sm .fill {
+  top: 2px;
+  bottom: 2px;
 }
 
 .track .fill.is-over {
@@ -384,8 +413,9 @@ svg.i {
   bottom: -4px;
   width: 2.5px;
   margin-left: -1.25px;
-  border-radius: 2px;
+  border-radius: 1px;
   background: var(--ink);
+  z-index: 2;
 }
 
 .pace-label {

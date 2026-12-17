@@ -111,7 +111,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
           </small>
         </div>
         <div
-          className="track"
+          className="track bullet"
           role="img"
           aria-label={
             pacePct === null
@@ -119,6 +119,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
               : `已用 ${Math.round(usedPct)}%，今天的進度線在 ${Math.round(pacePct)}%`
           }
         >
+          <div className="bullet-zone-warn" aria-hidden="true" />
           <div className={`fill${over ? ' is-over' : ''}`} style={{ width: `${usedPct}%` }} />
           {pacePct !== null && <div className="pace" style={{ left: `${pacePct}%` }} />}
         </div>
@@ -170,7 +171,8 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
                     {formatAmount(line.used)} / {formatAmount(line.limit)}
                   </span>
                 </div>
-                <div className="track">
+                <div className="track bullet bullet-sm">
+                  <div className="bullet-zone-warn" aria-hidden="true" />
                   <div
                     className={`fill${over ? ' is-over' : ''}`}
                     style={{ width: `${Math.min(100, (line.used / line.limit) * 100)}%` }}

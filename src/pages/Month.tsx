@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { useLedger } from '../components/ledgerContext';
 import { MonthHeatmap } from '../components/MonthHeatmap';
 import { SpendingBarChart } from '../components/SpendingBarChart';
+import { WaterfallChart } from '../components/WaterfallChart';
 import {
   fetchCategories,
   fetchEffectiveBudgets,
@@ -155,6 +156,7 @@ export const Month: React.FC = () => {
 
   const distHeadingId = useId();
   const chartHeadingId = useId();
+  const waterfallHeadingId = useId();
 
   const now = new Date();
   const today = toLocalDateStr(now);
@@ -363,6 +365,19 @@ export const Month: React.FC = () => {
           <DonutChart groups={spendByGroup} total={totals.expense} />
         )}
       </section>
+
+      {/* Cashflow Waterfall (Month & Year views when there is activity) */}
+      {(isMonth || granularity === 'year') && !isLoadingStats && (totals.income > 0 || totals.expense > 0) && (
+        <section className="panel" aria-labelledby={waterfallHeadingId}>
+          <div className="panel-head">
+            <h2 className="sec" id={waterfallHeadingId}>
+              收支瀑布圖
+            </h2>
+            <span className="aside num">{period.label}</span>
+          </div>
+          <WaterfallChart income={totals.income} groups={spendByGroup} net={totals.net} />
+        </section>
+      )}
     </div>
   );
 };
