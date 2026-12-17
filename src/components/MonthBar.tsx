@@ -8,9 +8,16 @@ interface MonthBarProps {
   /** 0-indexed. */
   month: number;
   onShift: (delta: number) => void;
+  /** Budget settings allow moving into future months; 明細 and 本月 do not. */
+  allowFuture?: boolean;
 }
 
-export const MonthBar: React.FC<MonthBarProps> = ({ year, month, onShift }) => {
+export const MonthBar: React.FC<MonthBarProps> = ({
+  year,
+  month,
+  onShift,
+  allowFuture = false,
+}) => {
   const now = new Date();
   const isCurrent = year === now.getFullYear() && month === now.getMonth();
   return (
@@ -25,7 +32,7 @@ export const MonthBar: React.FC<MonthBarProps> = ({ year, month, onShift }) => {
         type="button"
         className="icon-btn"
         aria-label="下個月"
-        disabled={isCurrent}
+        disabled={!allowFuture && isCurrent}
         onClick={() => onShift(1)}
       >
         <Icon name="right" />

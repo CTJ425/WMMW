@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
+import { Icon } from '../components/Icon';
 import { useLedger } from '../components/ledgerContext';
-import { Slip } from '../components/Slip';
 import {
   createRecurringRule,
   deleteRecurringRule,
@@ -12,6 +12,7 @@ import {
   runLedgerRecurringRules,
   updateRecurringRule,
 } from '../lib/api';
+import { loadErrorText } from '../lib/errors';
 import { formatAmount, getGroupCssVar, toLocalDateStr } from '../lib/format';
 import type { EntryKind, RecurringFrequency, RecurringRule } from '../lib/types';
 
@@ -39,13 +40,17 @@ export const RecurringSettings: React.FC = () => {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const { data: categories = [] } = useQuery({
+  const { data: categories = [], error: catsError } = useQuery({
     queryKey: ['categories', ledgerId],
     queryFn: () => fetchCategories(ledgerId),
     enabled: Boolean(ledgerId),
   });
 
-  const { data: rules = [], isLoading } = useQuery({
+  const {
+    data: rules = [],
+    isLoading,
+    error: rulesError,
+  } = useQuery({
     queryKey: ['recurring_rules', ledgerId],
     queryFn: () => fetchRecurringRules(ledgerId),
     enabled: Boolean(ledgerId),
@@ -96,7 +101,6 @@ export const RecurringSettings: React.FC = () => {
         next_run_on: startOn,
         created_by: user.id,
       });
-      // Immediately process if start_on <= today
       if (startOn <= todayStr) {
         await runLedgerRecurringRules(ledgerId);
       }
@@ -115,13 +119,19 @@ export const RecurringSettings: React.FC = () => {
   const toggleActiveMut = useMutation({
     mutationFn: (rule: RecurringRule) =>
       updateRecurringRule(rule.id, { active: !rule.active }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      setErrorMsg(null);
+      invalidate();
+    },
     onError: (err) => setErrorMsg(err instanceof Error ? err.message : '更新失敗'),
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: string) => deleteRecurringRule(id),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      setErrorMsg(null);
+      invalidate();
+    },
     onError: (err) => setErrorMsg(err instanceof Error ? err.message : '刪除失敗'),
   });
 
@@ -137,169 +147,227 @@ export const RecurringSettings: React.FC = () => {
     onError: (err) => setErrorMsg(err instanceof Error ? err.message : '執行失敗'),
   });
 
-  return (
-    <div className="page-centered-container">
-      <div className="page-header-row">
-        <div className="page-breadcrumb">
-          <Link to="/settings" className="sheet-header-link">
-            ← 設定
-          </Link>
-          <h1 className="page-title">週期性項目</h1>
-        </div>
+  const loadErr = rulesError ?? catsError;
+  const alertText = errorMsg ?? (loadErr ? loadErrorText(loadErr, '週期性項目') : null);
 
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div className="sub-head">
+          <Link to="/settings" className="icon-btn" aria-label="返回設定">
+            <Icon name="left" />
+          </Link>
+          <h1 className="title">週期性項目</h1>
+        </div>
         <button
           type="button"
-          className="btn-secondary"
+          className="btn btn-sm"
           onClick={() => runDueMut.mutate()}
           disabled={!ledgerId || runDueMut.isPending}
         >
-          {runDueMut.isPending ? '檢查中...' : '立即補齊到期項目'}
+          {runDueMut.isPending ? '檢查中...' : '立即補齊'}
         </button>
       </div>
 
-      <p className="helper-note">
-        目前帳本：{currentLedger?.name ?? '載入中...'}。到期規則會由排程自動產生交易；編輯或停用只影響未來尚未產生的期數。
+      <p className="sub-note">
+        到期規則會由排程自動產生交易；編輯或停用只影響未來尚未產生的期數。
       </p>
 
       {statusMsg && (
-        <div className="workspace-status-bar" role="status">
-          <span className="status-dot" aria-hidden="true" />
-          <p className="demo-banner">{statusMsg}</p>
-        </div>
-      )}
-
-      {errorMsg && (
-        <p className="form-error" role="alert">
-          {errorMsg}
+        <p className="set-status" role="status">
+          {statusMsg}
         </p>
       )}
 
-      <Slip title="新增週期性規則">
+      {alertText && (
+        <p className="page-error" role="alert">
+          {alertText}
+        </p>
+      )}
+
+      <section className="panel">
+        {isLoading ? (
+          <div className="empty-box">載入中...</div>
+        ) : rules.length === 0 ? (
+          <div className="empty-box">尚未建立週期性規則</div>
+        ) : (
+          rules.map((rule) => {
+            const cat = catMap.get(rule.category_id);
+            const isIncome = cat?.group.kind === 'income';
+            const color = cat ? getGroupCssVar(cat.group.color) : 'var(--g8)';
+
+            return (
+              <div key={rule.id} className="sub-row">
+                <div className="sub-row-main">
+                  <span className="chip" style={{ background: color }} aria-hidden="true" />
+                  <div className="sub-row-text">
+                    <span className="sub-row-title">
+                      <span>{cat?.name ?? '未分類'}</span>
+                      <span className="sub-tag">{FREQ_LABEL[rule.frequency]}</span>
+                      {!rule.active && <span className="sub-tag">已暫停</span>}
+                    </span>
+                    <span className="sub-row-meta num">
+                      {[
+                        rule.note,
+                        `下次執行：${rule.next_run_on}`,
+                        rule.end_on ? `結束：${rule.end_on}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="sub-row-acts">
+                  <span className={`sub-amt num ${isIncome ? 'inc' : ''}`}>
+                    {isIncome ? '+' : ''}
+                    {formatAmount(rule.amount)}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    disabled={toggleActiveMut.isPending}
+                    onClick={() => toggleActiveMut.mutate(rule)}
+                  >
+                    {rule.active ? '暫停' : '啟用'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm danger"
+                    disabled={deleteMut.isPending}
+                    onClick={() => deleteMut.mutate(rule.id)}
+                  >
+                    刪除
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+
         <form
-          className="draft-dialog-body"
+          className="add-block"
           onSubmit={(e) => {
             e.preventDefault();
             createMut.mutate();
           }}
         >
-          <div className="segmented-control" role="group" aria-label="收支類型">
-            <button
-              type="button"
-              className={`segmented-btn ${kind === 'expense' ? 'active-expense' : ''}`}
-              aria-pressed={kind === 'expense'}
-              onClick={() => setKind('expense')}
-            >
-              支出
-            </button>
-            <button
-              type="button"
-              className={`segmented-btn ${kind === 'income' ? 'active-income' : ''}`}
-              aria-pressed={kind === 'income'}
-              onClick={() => setKind('income')}
-            >
-              收入
-            </button>
+          <div className="add-block-head">
+            <h2 className="sec">新增週期性規則</h2>
+            <div className="seg" role="group" aria-label="收支類型">
+              <button
+                type="button"
+                aria-pressed={kind === 'expense'}
+                onClick={() => setKind('expense')}
+              >
+                支出
+              </button>
+              <button
+                type="button"
+                data-kind="income"
+                aria-pressed={kind === 'income'}
+                onClick={() => setKind('income')}
+              >
+                收入
+              </button>
+            </div>
           </div>
 
-          <div className="recurring-form-grid">
-            <div className="field-group">
-              <label htmlFor="rec-cat" className="field-label">
-                分類
-              </label>
-              <select
-                id="rec-cat"
-                className="field-control"
-                value={effectiveCatId}
-                onChange={(e) => setCategoryId(e.target.value)}
-              >
-                {activeCategories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.group.name} / {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="add-grid">
+            <label className="field-stack">
+              分類
+              <span className="field">
+                <select
+                  aria-label="分類"
+                  value={effectiveCatId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                >
+                  {activeCategories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.group.name} · {c.name}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            </label>
 
-            <div className="field-group">
-              <label htmlFor="rec-amount" className="field-label">
-                金額（NT$）
-              </label>
-              <input
-                id="rec-amount"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                className="field-control field-amount-input"
-                placeholder="0"
-                value={amountStr}
-                onChange={(e) =>
-                  setAmountStr(e.target.value.replace(/[^0-9]/g, '').slice(0, 9))
-                }
-              />
-            </div>
+            <label className="field-stack">
+              金額（NT$）
+              <span className="field">
+                <span>NT$</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  className="num"
+                  aria-label="金額（NT$）"
+                  placeholder="0"
+                  value={amountStr}
+                  onChange={(e) =>
+                    setAmountStr(e.target.value.replace(/[^0-9]/g, '').slice(0, 9))
+                  }
+                />
+              </span>
+            </label>
 
-            <div className="field-group">
-              <label htmlFor="rec-freq" className="field-label">
-                頻率
-              </label>
-              <select
-                id="rec-freq"
-                className="field-control"
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value as RecurringFrequency)}
-              >
-                <option value="weekly">每週</option>
-                <option value="monthly">每月</option>
-                <option value="yearly">每年</option>
-              </select>
-            </div>
+            <label className="field-stack">
+              頻率
+              <span className="field">
+                <select
+                  aria-label="頻率"
+                  value={frequency}
+                  onChange={(e) => setFrequency(e.target.value as RecurringFrequency)}
+                >
+                  <option value="weekly">每週</option>
+                  <option value="monthly">每月</option>
+                  <option value="yearly">每年</option>
+                </select>
+              </span>
+            </label>
 
-            <div className="field-group">
-              <label htmlFor="rec-start" className="field-label">
-                開始日期
-              </label>
-              <input
-                id="rec-start"
-                type="date"
-                className="field-control"
-                value={startOn}
-                onChange={(e) => setStartOn(e.target.value)}
-                required
-              />
-            </div>
+            <label className="field-stack">
+              開始日期
+              <span className="field">
+                <input
+                  type="date"
+                  aria-label="開始日期"
+                  value={startOn}
+                  onChange={(e) => setStartOn(e.target.value)}
+                  required
+                />
+              </span>
+            </label>
 
-            <div className="field-group">
-              <label htmlFor="rec-end" className="field-label">
-                結束日期（選填）
-              </label>
-              <input
-                id="rec-end"
-                type="date"
-                className="field-control"
-                value={endOn}
-                onChange={(e) => setEndOn(e.target.value)}
-              />
-            </div>
+            <label className="field-stack">
+              結束日期（選填）
+              <span className="field">
+                <input
+                  type="date"
+                  aria-label="結束日期（選填）"
+                  value={endOn}
+                  onChange={(e) => setEndOn(e.target.value)}
+                />
+              </span>
+            </label>
 
-            <div className="field-group">
-              <label htmlFor="rec-note" className="field-label">
-                備註（選填）
-              </label>
-              <input
-                id="rec-note"
-                type="text"
-                className="field-control"
-                maxLength={200}
-                placeholder="例如：房租、月薪"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </div>
+            <label className="field-stack">
+              備註（選填）
+              <span className="field">
+                <input
+                  type="text"
+                  aria-label="備註（選填）"
+                  maxLength={200}
+                  placeholder="例如：房租、月薪"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </span>
+            </label>
           </div>
 
           <button
             type="submit"
-            className="btn-primary"
+            className="btn primary"
             disabled={
               createMut.isPending ||
               !effectiveCatId ||
@@ -310,64 +378,7 @@ export const RecurringSettings: React.FC = () => {
             {createMut.isPending ? '建立中...' : '新增週期性項目'}
           </button>
         </form>
-      </Slip>
-
-      <Slip
-        title="規則列表"
-        total={`${rules.length} 筆`}
-        emptyText={isLoading ? '載入中...' : '尚未建立週期性規則'}
-      >
-        {rules.map((rule) => {
-          const cat = catMap.get(rule.category_id);
-          const isIncome = cat?.group.kind === 'income';
-          const color = cat ? getGroupCssVar(cat.group.color) : 'var(--g8)';
-
-          return (
-            <div key={rule.id} className="manage-item-row">
-              <div className="recurring-item-info">
-                <div className="slip-row-left">
-                  <span
-                    className="slip-chip"
-                    style={{ backgroundColor: color }}
-                    aria-hidden="true"
-                  />
-                  <span className="slip-category">{cat?.name ?? '未分類'}</span>
-                  <span className="slip-meta-tag">{FREQ_LABEL[rule.frequency]}</span>
-                  {!rule.active && <span className="slip-meta-tag">已暫停</span>}
-                  {rule.note && <span className="slip-note">{rule.note}</span>}
-                </div>
-                <span className="slip-note">
-                  下次執行：{rule.next_run_on}
-                  {rule.end_on ? ` · 結束：${rule.end_on}` : ''}
-                </span>
-              </div>
-
-              <div className="row-actions-inline">
-                <span
-                  className={`slip-amount ${isIncome ? 'slip-amount-income' : ''}`}
-                >
-                  {isIncome ? '+' : ''}
-                  {formatAmount(rule.amount)}
-                </span>
-                <button
-                  type="button"
-                  className="mini-action-btn"
-                  onClick={() => toggleActiveMut.mutate(rule)}
-                >
-                  {rule.active ? '暫停' : '啟用'}
-                </button>
-                <button
-                  type="button"
-                  className="mini-action-btn"
-                  onClick={() => deleteMut.mutate(rule.id)}
-                >
-                  刪除
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </Slip>
+      </section>
     </div>
   );
 };
