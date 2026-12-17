@@ -1,4 +1,4 @@
-/* Login page — Strata floating card aesthetic. */
+/* Login page — Industrial Precision chassis card. */
 
 .login {
   position: relative;
@@ -20,29 +20,43 @@
 .login-card {
   width: 100%;
   max-width: 400px;
-  padding: 32px 28px 28px;
+  padding: 28px 26px 24px;
   background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: 22px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-card);
   box-shadow: var(--card-shadow);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.login-mark {
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
 }
 
 .login-pills {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 6px;
 }
 
 .login-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  font-size: 12px;
-  font-weight: 600;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -59,29 +73,29 @@
 .login-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: 1px;
   background: currentColor;
 }
 
 .login-title {
-  margin: 0 0 8px;
-  font-size: 28px;
+  margin: 0 0 6px;
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.2;
   color: var(--ink);
 }
 
 .login-tagline {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--ink-2);
   line-height: 1.55;
 }
 
 .login-divider {
   height: 1px;
-  margin: 24px 0;
+  margin: 22px 0;
   background: var(--rule);
 }
 
@@ -91,29 +105,28 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  height: 48px;
-  padding: 0 20px;
+  height: 46px;
+  padding: 0 18px;
   border: 1px solid var(--ink);
   border-radius: var(--r);
   background: var(--ink);
   color: var(--surface);
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   box-shadow: var(--pill-shadow);
-  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), opacity 0.16s var(--ease);
+  transition: transform 0.14s var(--ease), opacity 0.14s var(--ease);
 }
 
 .login-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: var(--card-shadow-hover);
+  opacity: 0.92;
 }
 
 .login-btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(1px);
 }
 
 .login-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -125,7 +138,7 @@
   background: var(--over-tint);
   color: var(--over);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.45;
 }
 
@@ -143,7 +156,7 @@
     transition: none;
   }
 
-  .login-btn:hover:not(:disabled) {
+  .login-btn:active:not(:disabled) {
     transform: none;
   }
 }

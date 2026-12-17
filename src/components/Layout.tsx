@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
 import { fetchLedgers, runLedgerRecurringRules } from '../lib/api';
@@ -156,6 +156,115 @@ const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
   );
 };
 
+interface AccountMenuProps {
+  email: string | undefined;
+  avatarUrl: string | undefined;
+  onSignOut: () => Promise<void>;
+}
+
+const AccountMenu: React.FC<AccountMenuProps> = ({ email, avatarUrl, onSignOut }) => {
+  const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('click', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  if (!email) return null;
+
+  const initial = email.slice(0, 1).toUpperCase();
+  const handle = email.split('@')[0] ?? email;
+
+  const handleLogout = async () => {
+    setSigningOut(true);
+    try {
+      await onSignOut();
+    } finally {
+      setSigningOut(false);
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="account-menu" ref={containerRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="account-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        aria-label={`帳號：${email}`}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt=""
+            className="account-avatar"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <span className="account-initial" aria-hidden="true">
+            {initial}
+          </span>
+        )}
+        <span className="account-handle">{handle}</span>
+        <Icon name="down" size={14} />
+      </button>
+
+      {open && (
+        <div id={menuId} className="menu account-dropdown" role="menu" aria-label="帳號選單">
+          <div className="account-info">
+            <span className="account-label">已登入帳號</span>
+            <span className="account-email">{email}</span>
+          </div>
+          <div className="menu-sep" aria-hidden="true" />
+          <Link
+            to="/settings"
+            role="menuitem"
+            className="menu-item"
+            onClick={() => setOpen(false)}
+          >
+            <Icon name="gear" size={16} />
+            <span>設定與白名單</span>
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item menu-item-danger"
+            disabled={signingOut}
+            onClick={() => void handleLogout()}
+          >
+            <Icon name="out" size={16} />
+            <span>{signingOut ? '登出中...' : '登出'}</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const NavLinks: React.FC<{ className: string; iconSize?: number }> = ({
   className,
   iconSize = 18,
@@ -171,7 +280,7 @@ const NavLinks: React.FC<{ className: string; iconSize?: number }> = ({
 );
 
 export const Layout: React.FC = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { preference, setPreference, systemTheme } = useTheme();
   const queryClient = useQueryClient();
   const [isOffline, setIsOffline] = useState(() =>
@@ -244,7 +353,6 @@ export const Layout: React.FC = () => {
     }
   }, [currentLedger, selectedLedgerId]);
 
-  // The active ledger's accent colour is driven by this attribute (tokens.css layer 3).
   const ledgerKind = currentLedger?.kind ?? 'personal';
   useEffect(() => {
     document.documentElement.dataset.ledger = ledgerKind;
@@ -262,6 +370,10 @@ export const Layout: React.FC = () => {
   } satisfies LedgerOutletContext;
 
   const switcherProps = { ledgers, currentLedger, onSelect: handleSelectLedger };
+  const avatarUrl =
+    typeof user?.user_metadata?.avatar_url === 'string'
+      ? user.user_metadata.avatar_url
+      : undefined;
 
   return (
     <div className="app">
@@ -271,7 +383,10 @@ export const Layout: React.FC = () => {
 
       <header className="topbar">
         <div className="topbar-left">
-          <div className="wordmark">個人記帳</div>
+          <div className="wordmark">
+            <img src="/icon.svg" alt="" className="brand-mark" width={24} height={24} />
+            <span>個人記帳</span>
+          </div>
           <nav className="topbar-nav" aria-label="側欄導覽">
             <NavLinks className="topbar-link" iconSize={16} />
           </nav>
@@ -286,8 +401,9 @@ export const Layout: React.FC = () => {
             aria-label={effectiveTheme === 'dark' ? '切換為淺色外觀' : '切換為深色外觀'}
             title={effectiveTheme === 'dark' ? '切換為淺色外觀' : '切換為深色外觀'}
           >
-            <Icon name={effectiveTheme === 'dark' ? 'sun' : 'moon'} size={18} />
+            <Icon name={effectiveTheme === 'dark' ? 'sun' : 'moon'} size={17} />
           </button>
+          <AccountMenu email={user?.email} avatarUrl={avatarUrl} onSignOut={signOut} />
           <span className="topbar-ver">v{__APP_VERSION__}</span>
         </div>
       </header>

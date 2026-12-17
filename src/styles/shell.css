@@ -1,4 +1,4 @@
-/* App shell — Strata airy top bar with segmented pill nav & status pills. */
+/* App shell — Industrial Precision top control bar with account logout & theme toggle. */
 
 .app {
   display: grid;
@@ -14,9 +14,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 58px;
-  padding: env(safe-area-inset-top) 16px 0 16px;
+  gap: 10px;
+  min-height: 56px;
+  padding: env(safe-area-inset-top) 14px 0 14px;
   box-sizing: content-box;
   background: var(--shell);
   color: var(--shell-ink);
@@ -27,19 +27,28 @@
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  letter-spacing: 0.01em;
   color: var(--ink);
   white-space: nowrap;
 }
 
-/* Segmented navigation bar (visible on desktop) */
+.brand-mark {
+  display: block;
+  flex: none;
+  border-radius: 5px;
+}
+
+/* Segmented switch bay (visible on desktop) */
 .topbar-nav {
   display: none;
 }
@@ -48,27 +57,28 @@
   display: none;
 }
 
-/* Quick theme toggle (Strata top-right crescent moon / sun) */
+/* Quick theme toggle */
 .theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--r-pill);
-  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--surface);
   color: var(--ink-2);
-  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
 }
 
 .theme-toggle:hover {
-  background: var(--shell-2);
+  background: var(--sunk);
+  border-color: var(--rule-2);
   color: var(--ink);
 }
 
-/* ---------- Ledger switcher pill ---------- */
+/* ---------- Ledger switcher ---------- */
 .ledger-switch {
   position: relative;
 }
@@ -76,18 +86,18 @@
 .ledger-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  max-width: 52vw;
-  padding: 0 12px 0 11px;
+  gap: 7px;
+  height: 34px;
+  max-width: 44vw;
+  padding: 0 10px;
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: var(--r-pill);
+  border-radius: var(--r);
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
   box-shadow: var(--pill-shadow);
-  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
 }
 
 .ledger-btn:hover:not(:disabled) {
@@ -111,7 +121,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: 2px;
   background: var(--line);
   transition: background-color 0.2s var(--ease);
 }
@@ -120,19 +130,111 @@
   color: var(--ink-3);
 }
 
+/* ---------- Account menu & direct logout ---------- */
+.account-menu {
+  position: relative;
+}
+
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 5px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--pill-shadow);
+  transition: background-color 0.14s var(--ease), border-color 0.14s var(--ease);
+}
+
+.account-btn:hover {
+  background: var(--sunk);
+  border-color: var(--rule-2);
+}
+
+.account-avatar,
+.account-initial {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.account-avatar {
+  object-fit: cover;
+  display: block;
+}
+
+.account-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.account-handle {
+  display: none;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-btn svg.i {
+  color: var(--ink-3);
+}
+
+.account-dropdown {
+  min-width: 240px;
+}
+
+.account-info {
+  padding: 8px 10px;
+}
+
+.account-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.account-email {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--rule);
+}
+
+/* ---------- Dropdown menu ---------- */
 .menu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 6px);
   right: 0;
   z-index: 40;
-  min-width: 232px;
+  min-width: 224px;
   max-width: calc(100vw - 24px);
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--rule);
-  border-radius: 14px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-card);
   box-shadow: var(--menu-shadow);
-  padding: 6px;
+  padding: 5px;
 }
 
 .menu-item {
@@ -140,24 +242,35 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 10px;
   background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   color: inherit;
+  font-size: 13px;
+  font-weight: 600;
   text-align: left;
-  transition: background-color 0.14s var(--ease);
+  text-decoration: none;
+  transition: background-color 0.12s var(--ease);
 }
 
-.menu-item:hover {
+.menu-item:hover:not(:disabled) {
   background: var(--sunk);
+}
+
+.menu-item-danger {
+  color: var(--over);
+}
+
+.menu-item-danger:hover:not(:disabled) {
+  background: var(--over-tint);
 }
 
 .menu-sw {
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: 2px;
 }
 
 .menu-sw-personal {
@@ -183,6 +296,7 @@
   display: block;
   color: var(--ink-3);
   font-size: 12px;
+  font-weight: 400;
 }
 
 .menu-check {
@@ -203,8 +317,8 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: var(--surface);
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+  background: var(--shell);
   border-top: 1px solid var(--rule);
 }
 
@@ -213,14 +327,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  height: 50px;
-  border-radius: 12px;
+  gap: 2px;
+  height: 48px;
+  border-radius: var(--r);
   color: var(--ink-3);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
 }
 
 .tab[aria-current="page"] {
@@ -229,47 +343,51 @@
   font-weight: 700;
 }
 
-/* ---------- Desktop (>= 1024px): Strata horizontal topbar ---------- */
+/* ---------- Desktop (>= 1024px): Industrial top console ---------- */
 @media (min-width: 1024px) {
   .app {
     grid-template-rows: auto 1fr;
   }
 
   .topbar {
-    min-height: 64px;
-    padding: 0 28px;
+    min-height: 58px;
+    padding: 0 24px;
   }
 
   .topbar-left {
-    gap: 24px;
+    gap: 20px;
+  }
+
+  .topbar-right {
+    gap: 10px;
   }
 
   .wordmark {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .topbar-nav {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px;
+    gap: 2px;
+    padding: 3px;
     background: var(--shell-2);
     border: 1px solid var(--rule);
-    border-radius: 13px;
+    border-radius: var(--r);
   }
 
   .topbar-link {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 10px;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: var(--r-sm);
     color: var(--shell-muted);
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
-    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    transition: background-color 0.14s var(--ease), color 0.14s var(--ease), box-shadow 0.14s var(--ease);
   }
 
   .topbar-link:hover {
@@ -287,17 +405,25 @@
     color: var(--line);
   }
 
+  .account-handle {
+    display: inline;
+  }
+
   .topbar-ver {
     display: inline-flex;
     align-items: center;
-    font-size: 12px;
+    padding: 2px 6px;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-sm);
+    background: var(--sunk);
+    font-size: 11px;
+    font-weight: 600;
     color: var(--ink-3);
     font-variant-numeric: tabular-nums;
-    padding-left: 4px;
   }
 
   .ledger-btn {
-    max-width: 240px;
+    max-width: 220px;
   }
 
   .tabbar {
@@ -322,7 +448,8 @@
   .ledger-btn .sw,
   .topbar-link,
   .tab,
-  .theme-toggle {
+  .theme-toggle,
+  .account-btn {
     transition: none;
   }
 }
@@ -330,47 +457,47 @@
 /* ---------- Toast (UpdatePrompt & save confirmation) ---------- */
 .toast {
   position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 14px;
+  right: 14px;
+  bottom: calc(70px + env(safe-area-inset-bottom));
   z-index: 50;
   max-width: 440px;
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 10px;
+  padding: 10px 12px;
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--rule);
-  border-radius: 14px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-card);
   box-shadow: var(--menu-shadow);
-  animation: toast-up 0.24s var(--ease);
+  animation: toast-up 0.22s var(--ease);
 }
 
 .toast .sw {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 20px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 2px;
   background: var(--line);
 }
 
 .toast-text {
   flex: 1;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .toast button {
-  height: 32px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 10px;
   background: var(--sunk);
   border: 1px solid var(--rule);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .toast button:hover {
@@ -379,16 +506,16 @@
 
 @keyframes toast-up {
   from {
-    transform: translateY(12px);
+    transform: translateY(10px);
     opacity: 0;
   }
 }
 
 @media (min-width: 1024px) {
   .toast {
-    bottom: 24px;
+    bottom: 20px;
     left: auto;
-    right: 24px;
+    right: 20px;
   }
 }
 

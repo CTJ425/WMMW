@@ -116,15 +116,18 @@ export const Login: React.FC = () => {
       </div>
 
       <div className="login-card">
-        <div className="login-pills" aria-hidden="true">
-          <span className="login-pill login-pill-personal">
-            <span className="login-dot" />
-            個人帳本
-          </span>
-          <span className="login-pill login-pill-family">
-            <span className="login-dot" />
-            家庭共用
-          </span>
+        <div className="login-brand">
+          <img src="/icon.svg" alt="" className="login-mark" width={40} height={40} />
+          <div className="login-pills" aria-hidden="true">
+            <span className="login-pill login-pill-personal">
+              <span className="login-dot" />
+              個人帳本
+            </span>
+            <span className="login-pill login-pill-family">
+              <span className="login-dot" />
+              家庭共用
+            </span>
+          </div>
         </div>
 
         <h1 className="login-title">個人記帳</h1>

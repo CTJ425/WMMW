@@ -23,7 +23,7 @@ import { sumTotals } from '../lib/totals';
 import { trendPoints, trendRange, type TrendMode } from '../lib/trend';
 import type { GroupColorCode } from '../lib/types';
 
-// 本月 (docs/UI-SPEC.md §7): budget, spending by group, spending trend for the chosen month.
+// 本月: cashflow KPI strip, budget progress, spending by group, spending trend.
 
 const TREND_MODES: [TrendMode, string][] = [
   ['week', '週'],
@@ -75,7 +75,10 @@ export const Month: React.FC = () => {
   });
 
   const transactions = useMemo(() => transactionsQuery.data ?? [], [transactionsQuery.data]);
-  const totalSpent = sumTotals(transactions).expense;
+  const totals = useMemo(() => sumTotals(transactions), [transactions]);
+  const totalSpent = totals.expense;
+  const savingsRate =
+    totals.income > 0 ? Math.round(((totals.income - totals.expense) / totals.income) * 100) : null;
 
   const spendByGroup = useMemo<GroupSpend[]>(() => {
     const groups = new Map<string, GroupSpend>();
@@ -108,6 +111,33 @@ export const Month: React.FC = () => {
         <h1 className="title">本月</h1>
         <MonthBar year={year} month={month} onShift={shift} />
       </div>
+
+      {!transactionsQuery.isLoading && (
+        <section className="panel kpi-strip" aria-label="本月現金流">
+          <div className="kpi-cell">
+            <small>收入</small>
+            <b className="num inc">{formatAmount(totals.income)}</b>
+          </div>
+          <div className="kpi-cell">
+            <small>支出</small>
+            <b className="num">{formatAmount(totals.expense)}</b>
+          </div>
+          <div className="kpi-cell">
+            <small>
+              淨結餘
+              {savingsRate !== null && (
+                <span className={`kpi-badge num ${savingsRate < 0 ? 'is-over' : ''}`}>
+                  儲蓄率 {savingsRate}%
+                </span>
+              )}
+            </small>
+            <b className={`num ${totals.net < 0 ? 'over' : totals.net > 0 ? 'inc' : ''}`}>
+              {totals.net > 0 ? '+' : ''}
+              {formatAmount(totals.net)}
+            </b>
+          </div>
+        </section>
+      )}
 
       <BudgetPanel
         year={year}

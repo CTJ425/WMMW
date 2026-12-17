@@ -1,5 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#23272D"/>
-  <rect x="102.5" y="200" width="307" height="41" rx="20.5" fill="#0070BD"/>
-  <rect x="102.5" y="271" width="205" height="41" rx="20.5" fill="#E8A317"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <!-- Anodized dark steel chassis -->
+  <rect width="512" height="512" rx="96" fill="#14171C"/>
+  <!-- Machined inner bevel frame -->
+  <rect x="24" y="24" width="464" height="464" rx="76" stroke="#2A313C" stroke-width="6"/>
+  <!-- Calibration corner ticks -->
+  <path d="M68 96V76H88M424 76H444V96M68 416V436H88M424 436H444V416" stroke="#475569" stroke-width="6" stroke-linecap="square"/>
+  <!-- Top ledger status bars: Personal (steel blue) & Family (signal orange) -->
+  <rect x="112" y="116" width="164" height="18" rx="4" fill="#0284C7"/>
+  <rect x="292" y="116" width="108" height="18" rx="4" fill="#EA580C"/>
+  <!-- Precision geometric W / dual-ledger balance emblem -->
+  <path d="M116 176L168 364H208L256 236L304 364H344L396 176H352L322 296L278 176H234L190 296L160 176H116Z" fill="#F8FAFC"/>
+  <!-- Precision ledger baseline scale -->
+  <rect x="112" y="394" width="288" height="8" rx="2" fill="#334155"/>
+  <rect x="112" y="394" width="184" height="8" rx="2" fill="#10B981"/>
 </svg>

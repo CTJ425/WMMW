@@ -1,19 +1,19 @@
 ---
 name: 個人記帳
-description: A family bookkeeping app built on an airy Strata Instrument Card system — crisp white floating cards, segmented pill navigation, status dots, and clean tabular readouts.
+description: A family bookkeeping app built on an Industrial Precision instrument system — anodized aluminum ground, sharp hairline steel rules, chamfered controls, Lucide icons, and tabular financial readouts.
 colors:
-  shell: "#FFFFFF"
-  shell-2: "#F1F3F7"
-  shell-ink: "#111827"
-  shell-muted: "#64748B"
-  ground: "#F6F7FA"
+  shell: "#F8F9FB"
+  shell-2: "#E6E9EF"
+  shell-ink: "#111418"
+  shell-muted: "#525B69"
+  ground: "#EAECEF"
   surface: "#FFFFFF"
-  sunk: "#F1F3F7"
-  ink: "#0F172A"
-  ink-2: "#475569"
-  ink-3: "#64748B"
-  rule: "#E6E9EF"
-  rule-2: "#CFD6E0"
+  sunk: "#F1F3F6"
+  ink: "#111418"
+  ink-2: "#3F4754"
+  ink-3: "#616B7A"
+  rule: "#D1D7E0"
+  rule-2: "#B0B9C6"
   over: "#DC2626"
   over-tint: "#FEF2F2"
   income: "#059669"
@@ -21,12 +21,12 @@ colors:
   income-ink: "#FFFFFF"
   personal: "#0284C7"
   personal-ink: "#FFFFFF"
-  personal-tint: "#EFF6FF"
-  family: "#D97706"
+  personal-tint: "#E0F2FE"
+  family: "#EA580C"
   family-ink: "#FFFFFF"
-  family-tint: "#FFFBEB"
+  family-tint: "#FFEDD5"
   g1: "#0284C7"
-  g2: "#D97706"
+  g2: "#EA580C"
   g3: "#059669"
   g4: "#7C3AED"
   g5: "#DB2777"
@@ -53,9 +53,9 @@ typography:
     letterSpacing: "-0.02em"
   wordmark:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "19px"
+    fontSize: "17px"
     fontWeight: 800
-    letterSpacing: "-0.02em"
+    letterSpacing: "0.01em"
   body:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
     fontSize: "14px"
@@ -64,30 +64,24 @@ typography:
   meta:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
     fontSize: "12px"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.3
 ---
 
-# 個人記帳 — Design System (Strata Instrument Card)
+# 個人記帳 — Design System (Industrial Precision)
 
 ## 1. Visual Direction
-- **Concept**: Airy telemetry / instrument cards inspired by Strata — cool alabaster canvas (`#F6F7FA` light / `#0D1015` dark), crisp elevated white cards (`18px` radius, hairline border, soft ambient shadow), segmented pill navigation in a clean horizontal topbar, and color-coded status dots.
-- **Mode**: Operate (mobile-first zero-scroll entry + centered 2-column desktop workspace).
-- **Ledger Identity**: Personal ledger uses crisp sky blue (`#0284C7` / `#38BDF8` dark); shared family ledger uses warm amber (`#D97706` / `#FBBF24` dark). Switching ledgers updates the status pill dot, active tab accents, primary CTA, timeline indicators, and trend chart smoothly.
+- **Concept**: Industrial Precision instrument panels (Braun / Teenage Engineering inspired) paired with Sure-inspired financial telemetry — anodized aluminum ground (`#EAECEF` light / `#0D0F12` dark), matte steel panels (`#FFFFFF` / `#161A20`), crisp `1px` structural borders, tight chamfered corners (`4px–8px`), mechanical contact elevation, and Lucide linear icons.
+- **Ledger Identity**: Personal ledger uses Industrial Steel Blue (`#0284C7` / `#38BDF8` dark); shared family ledger uses Signal Orange (`#EA580C` / `#FB923C` dark).
+- **Brand Mark (`public/icon.svg` & `public/icons/google-oauth-logo-512.png`)**: Machined dark-steel chamfered chassis with corner calibration ticks, dual ledger status bars (steel blue + signal orange), geometric "W" balance mark, and emerald baseline scale.
 
-## 2. Token Architecture (`src/styles/tokens.css`)
-Tokens are split into three non-overlapping layers:
-1. **Light base (`:root`)**: Cool alabaster ground, pure white surfaces, hairline borders, soft ambient shadows (`--card-shadow`, `--pill-shadow`, `--menu-shadow`), semantic telemetry states, and category group hues.
-2. **Dark mode**: Both manual (`meta[name="color-scheme"][content="dark"]`) and system (`prefers-color-scheme: dark`) branches redefine all base tokens with WCAG AA dark equivalents (`--ground: #0D1015`, `--surface: #161A22`, `--ink: #F1F5F9`). Users can toggle light/dark instantly from the top-right moon/sun button on both the app topbar and `/login`, or configure Auto/Light/Dark in Settings.
-3. **Active ledger (`:root[data-ledger="shared"]`)**: Repoints `--line`, `--line-ink`, and `--line-tint` to `--family*`.
+## 2. Layout & Controls (`src/styles/shell.css`)
+- **Desktop (≥ 1024px)**: Top console bar (`58px`) with brand mark + wordmark and recessed segmented switch bay (`記帳 / 明細 / 本月 / 設定`) on the left; ledger selector, quick theme toggle (sun/moon), **Account Menu (avatar/initial + Google email + 1-click logout)**, and SemVer badge (`v0.2.0`) on the right.
+- **Mobile (< 1024px)**: Compact topbar with brand mark, ledger switcher, theme toggle, and account menu; bottom 4-tab bar.
 
-## 3. Layout & Navigation (`src/styles/shell.css`)
-- **Desktop (≥ 1024px)**: Full-width white topbar (`64px`) with bold wordmark + segmented pill navigation (`記帳 / 明細 / 本月 / 設定`) on the left, and ledger status pill + quick theme toggle + version on the right. Content centers cleanly (`1200px` max on Entry, `960px` max on Transactions/Month/Settings).
-- **Mobile (< 1024px)**: Clean topbar with wordmark, ledger pill, and theme toggle; 4-tab bottom bar with tinted pill active state.
-
-## 4. Core Surfaces
-- **Login (`/login` — `src/styles/login.css`)**: Centered floating white card (`400px` max, `22px` radius) with personal/family status pills, high-contrast sign-in CTA, and top-right theme toggle.
-- **Entry (`/` — `src/styles/entry.css`)**: Single-screen mobile layout + sticky floating card on desktop with 4-column rounded category chips, tactile keypad, and full-width primary save CTA.
-- **Transactions (`/transactions` — `src/styles/transactions.css`, `panels.css`)**: 3-column KPI summary card, rounded search/category filters, refined vertical timeline with floating daily transaction cards, and frosted-backdrop `TransactionSheet` modal.
-- **Month (`/month` — `src/styles/month.css`, `panels.css`)**: Bold telemetry budget remaining readout, pill-rounded progress track + pace marker, stacked group distribution bar, and smooth SVG trend chart.
-- **Settings (`/settings*` — `src/styles/settings.css`)**: Grouped floating cards with soft icon badges, pill tags, and circular color swatches.
+## 3. Core Surfaces
+- **Login (`/login`)**: Centered precision card with brand emblem, personal/family status badges, high-contrast sign-in CTA, and top-right theme toggle.
+- **Entry (`/`)**: Single-screen mobile layout + sticky desktop card with 4-column category grid, tactile keypad, and primary save button.
+- **Transactions (`/transactions`)**: 3-column summary panel, search/category filters, vertical timeline with daily cards, and modal edit sheet.
+- **Month (`/month`)**: Sure-inspired **Cash Flow KPI Strip** (收入 / 支出 / 淨結餘 + 儲蓄率 %), unified BudgetPanel with pace marker, stacked group distribution, and SVG trend chart.
+- **Settings (`/settings*`)**: Grouped panels for Categories, Budgets, Recurring, Ledgers, Whitelist, CSV export, Appearance, and Sign Out.
