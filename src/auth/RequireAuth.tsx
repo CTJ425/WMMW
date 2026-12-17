@@ -19,8 +19,8 @@ export const RequireAuth: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="phone-container">
-        <div className="slip-empty">載入中...</div>
+      <div className="page">
+        <div className="empty-box">載入中...</div>
       </div>
     );
   }

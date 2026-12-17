@@ -1,184 +1,118 @@
 ---
 name: 個人記帳
-description: A family bookkeeping app anchored by a deep blueprint-navy shell and zero-shadow 1px drafting-grid work sheets.
+description: A family bookkeeping app built on a Taipei Metro wayfinding system — each ledger is a transit line, each transaction is a station.
 colors:
-  ground: "#F3F6FA"
+  shell: "#23272D"
+  shell-2: "#30363E"
+  shell-ink: "#FFFFFF"
+  shell-muted: "#B3BBC5"
+  ground: "#EEF1F4"
   surface: "#FFFFFF"
-  surface-sub: "#F7F9FC"
-  shell: "#152942"
-  shell-hover: "#1D3554"
-  shell-active: "#25436A"
-  shell-border: "#274162"
-  shell-ink: "#F4F7FB"
-  shell-ink-2: "#B8C7DA"
-  ink: "#121B26"
-  ink-2: "#4B596A"
-  ink-3: "#677688"
-  rule: "#D4DEE9"
-  rule-strong: "#76889B"
-  accent: "#1D56B8"
-  on-accent: "#FFFFFF"
-  income: "#0F7B5F"
-  on-income: "#FFFFFF"
-  over: "#C8372D"
-  ledger-personal: "#2563EB"
-  ledger-shared: "#C2610C"
-  g1: "#2E64B3"
-  g2: "#C26B19"
-  g3: "#1E7E62"
-  g4: "#764EB3"
-  g5: "#B84259"
-  g6: "#5F7A20"
-  g7: "#1E8299"
-  g8: "#7D5E44"
+  sunk: "#F4F6F8"
+  ink: "#1A1E23"
+  ink-2: "#4A535E"
+  ink-3: "#66707B"
+  rule: "#D8DEE4"
+  rule-2: "#B4BDC6"
+  over: "#D6001C"
+  over-tint: "#FCE8EA"
+  income: "#00805A"
+  income-ink: "#FFFFFF"
+  personal: "#0070BD"
+  personal-ink: "#FFFFFF"
+  personal-tint: "#E3EFF8"
+  family: "#E8A317"
+  family-ink: "#1A1E23"
+  family-tint: "#FBF1DC"
+  g1: "#0B6FB8"
+  g2: "#D98200"
+  g3: "#008659"
+  g4: "#7A4FB0"
+  g5: "#C2307A"
+  g6: "#6E8B1F"
+  g7: "#0C8C99"
+  g8: "#A0662A"
 typography:
   amount:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
     fontSize: "40px"
     fontWeight: 700
-    lineHeight: 1
+    lineHeight: 1.1
+    fontFeature: "tnum"
+  big-remain:
+    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
+    fontSize: "34px"
+    fontWeight: 700
+    lineHeight: 1.15
     fontFeature: "tnum"
   page-title:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "20px"
+    fontSize: "22px"
     fontWeight: 700
-    letterSpacing: "-0.01em"
+    letterSpacing: "0.02em"
   wordmark:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "18px"
+    fontSize: "17px"
     fontWeight: 700
-    letterSpacing: "-0.01em"
-  cta:
+    letterSpacing: "0.04em"
+  stop-date:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 700
-    lineHeight: 1.2
-  sheet-header:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 700
-    lineHeight: 1.3
-  row:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 500
-    lineHeight: 1.5
+    fontFeature: "tnum"
   body:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 500
+    fontSize: "15px"
+    fontWeight: 400
     lineHeight: 1.5
   note:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
     fontSize: "13px"
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1.4
   meta:
     fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 500
     lineHeight: 1.3
-  label:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "11px"
-    fontWeight: 500
-rounded:
-  sheet: "4px"
-  control: "4px"
-  chip: "2px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
-components:
-  button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-    typography: "{typography.row}"
-    rounded: "{rounded.control}"
-    height: "52px"
-  button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "48px"
-  segment-expense-active:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-    rounded: "{rounded.control}"
-    height: "40px"
-  segment-income-active:
-    backgroundColor: "{colors.income}"
-    textColor: "{colors.on-income}"
-    rounded: "{rounded.control}"
-    height: "40px"
-  sheet:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sheet}"
-  sheet-header:
-    backgroundColor: "{colors.surface-sub}"
-    textColor: "{colors.ink}"
-    typography: "{typography.sheet-header}"
-    padding: "11px 16px"
 ---
 
-# Design System: 個人記帳（建築方眼藍圖 / Drafting Grid）
+# 個人記帳 — Design System (Metro Wayfinding)
 
-## Overview
+## 1. Visual Direction
+- **Concept**: Taipei Metro wayfinding system (`捷運指標系統`). Every ledger is a transit line; every transaction is a station along that line.
+- **Mode**: Operate (mobile-first bookkeeping tool with an independent 2-column desktop layout).
+- **Signature Moves**:
+  1. Switching ledgers updates the 6px ledger color band (top bar on mobile, rail edge on desktop), the vertical route line, and the primary save/action button together in 200ms (`--personal` blue `#0070BD` / `--family` amber `#E8A317`).
+  2. Newly saved transactions reveal left-to-right along the route via a 220ms `clip-path` animation.
+- **Hard Guardrails**:
+  - No cream/beige backgrounds, no italic display headings, no `01/02/03` index labels, no monospace labels, no pill-shaped buttons, no eyebrow/kicker text, no single-side card accent bars.
+  - No box-shadows except on bottom sheets / dialogs, floating menus, and toasts.
 
-**Creative North Star: "The Drafting Grid & Blueprint Shell"**
+## 2. Token Architecture (`src/styles/tokens.css`)
+Tokens are split into three non-overlapping layers:
+1. **Light base (`:root`)**: Neutrals (`--shell`, `--ground`, `--surface`, `--sunk`, `--ink*`, `--rule*`), state colors (`--over`, `--over-tint`, `--income`, `--income-ink`), raw ledger colors (`--personal*`, `--family*`), group colors (`--g1`–`--g8`), and derived `--line*`.
+2. **Dark mode**: Both manual (`meta[name="color-scheme"][content="dark"]`) and system (`prefers-color-scheme: dark`) branches override all light-base colors with WCAG AA dark equivalents (`--ground: #121519`, `--surface: #1B1F24`, `--ink: #E8ECF0`, `--income-ink: #0B0D10`).
+3. **Active ledger (`:root[data-ledger="shared"]`)**: Repoints `--line`, `--line-ink`, and `--line-tint` to `--family*`. `--line` is strictly reserved for active ledger identity (color band, route line, primary CTA, active tab indicator, focus outline, trend line, text selection).
 
-The navigation shell is a committed deep blueprint-navy frame (`#152942` light / `#0D1929` dark) that anchors the user's active ledger before they read a single number. Inside the workspace, a subtle drafting ground (`#F3F6FA` / `#11161D`) carries flat, zero-shadow pure-white drafting sheets separated strictly by 1px structural rules (`#D4DEE9` / `#2A3544`).
+## 3. Typography & Numbers
+- System Traditional Chinese font stack only (`PingFang TC`, `Noto Sans TC`, `Microsoft JhengHei`, `system-ui`, `sans-serif`); zero web fonts loaded.
+- Allowed weights: `400`, `500`, `700`.
+- All amounts and dates use `.num` (`font-variant-numeric: tabular-nums`).
+- Amounts are formatted as comma-separated integers without `元`; prefix `NT$` when emphasizing currency.
 
-Every ledger has its own unmistakable identity color—personal blue (`#2563EB` / `#60A5FA`) vs. shared household amber-orange (`#C2610C` / `#F59E0B`)—synchronized across both the ledger switcher in the shell and the top identity strip of the quick-entry sheet so family members never log a personal expense into the shared ledger by mistake.
+## 4. Layout & Navigation (`src/styles/shell.css`)
+- **Mobile (< 1024px)**: Charcoal top bar (52px + `safe-area-inset-top`) with wordmark and ledger switcher → 6px ledger color band → scrollable main → 4-tab bottom bar (記帳, 明細, 本月, 設定).
+- **Desktop (≥ 1024px)**: Fixed 232px charcoal rail → 6px vertical ledger color band → main workspace (記帳 uses a 400px sticky entry column + overview column; other pages use `.page` up to 980px).
 
-Typography uses one CJK system sans at strictly two primary weights (`500` and `700`), with tabular right-aligned numerals locked to fixed vertical plumb lines. Theme mode supports `淺色` (light), `深色` (dark), and `自動` (follows OS `prefers-color-scheme`) via `<meta name="color-scheme">` and `localStorage`, defaulting to `自動`.
+## 5. Core Surfaces
+- **Entry (`/` — `src/styles/entry.css`)**: Single-screen mobile layout with remaining budget row, 40px amount output + expression line, scrollable 4-column category grid, date/note bar, built-in 4×4 numeric keypad (present on both mobile and desktop), and full-width primary save button.
+- **Transactions (`/transactions` — `src/styles/transactions.css`, `panels.css`)**: Month switcher (`MonthBar`), 3-column totals panel, category/search filters, and vertical metro `RouteList` with day stops and `TransactionSheet` (`<dialog>`) editing.
+- **Month (`/month` — `src/styles/month.css`, `panels.css`)**: Unified `BudgetPanel` (progress bar + today's pace marker + over-budget rows), stacked group expense distribution bar + legend, and responsive SVG `TrendChart` (週／月／年).
+- **Settings (`/settings*` — `src/styles/settings.css`)**: Three grouped panels on Settings home; consistent subpage frame (back button + title + single segmented `.panel` + bottom `.add-row`) for Categories, Budgets, Recurring, Ledgers, and Whitelist.
 
-## Colors
-
-### Shell (Blueprint Navy)
-- **Shell Ground** (`shell`): `#152942` (light) / `#0D1929` (dark) — mobile sticky top bar and desktop 220px fixed left navigation rail.
-- **Shell Hover / Active** (`shell-hover`, `shell-active`): `#1D3554` / `#25436A` (light), `#15263D` / `#1D3352` (dark).
-- **Shell Text** (`shell-ink`, `shell-ink-2`): `#F4F7FB` primary, `#B8C7DA` tinted secondary (never neutral gray on colored surfaces; ≥8.5:1 contrast).
-
-### Workspace Surfaces & Structural Rules
-- **Drafting Ground** (`ground`): `#F3F6FA` (light) / `#11161D` (dark) with subtle 24px architectural gridlines (`--grid-line`).
-- **Work Sheet** (`surface`): `#FFFFFF` (light) / `#181F28` (dark) — entry sheet, overview sheets, ledger popover, inputs.
-- **Header Band** (`surface-sub`): `#F7F9FC` (light) / `#1E2733` (dark) — sheet header strip, hover rows, architectural empty category frame.
-- **Structural Rules** (`rule`, `rule-strong`): `#D4DEE9` / `#76889B` (light), `#2A3544` / `#687A90` (dark). Interactive form borders use `rule-strong` to maintain ≥3:1 non-text contrast (WCAG 1.4.11).
-
-### Semantic & Ledger Identity
-- **Drafting Cobalt** (`accent`): `#1D56B8` (light) / `#5B94F5` (dark) — primary `記一筆` CTA, active expense segment, active mobile bottom-nav tab, links, focus ring, caret.
-- **Ledger Emerald** (`income`): `#0F7B5F` (light) / `#3CC89F` (dark) — income amounts (with leading `+`) and active income segment.
-- **Overrun Vermilion** (`over`): `#C8372D` (light) / `#F0645A` (dark) — budget overrun bars, `超支` labels, danger actions, errors; always paired with explicit text.
-- **Ledger Identity** (`ledger-personal`, `ledger-shared`): `#2563EB` / `#60A5FA` for 個人帳本, `#C2610C` / `#F59E0B` for 家庭共用帳本.
-
-### Ink Scale
-- **Primary Ink** (`ink`): `#121B26` (light) / `#EDF2F8` (dark).
-- **Secondary Ink** (`ink-2`): `#4B596A` (light) / `#9FB0C4` (dark).
-- **Placeholder Ink** (`ink-3`): `#677688` (light, ≥4.6:1 on white) / `#8899AE` (dark).
-
-## Typography
-
-- **Family**: `"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif`.
-- **Two-Weight Discipline**: Strictly `500` (medium) for labels/rows/body/placeholders and `700` (bold) for amounts, headers, wordmark, active nav, and primary actions.
-- **Tabular Plumb Line**: Every amount, total, percentage, and budget value uses `font-variant-numeric: tabular-nums` and right alignment.
-
-## Layout & Navigation
-
-- **Phone (<1024px)**: Sticky `56px` blueprint-navy top bar (`個人記帳` + ledger switcher); centered single-column quick-entry drafting sheet (`max-width: 560px`) with a built-in 4×4 architectural numeric keypad (`52px` coarse-pointer keys, `00`, `⌫`, `C`, `+`, `−`, `=`, `inputMode="none"` on touch devices to prevent OS keyboard pop-up), minimal today sheet below, and fixed `56px` bottom nav with a `2px` top active indicator (`[aria-current="page"]`).
-- **Desktop (>=1024px)**: Fixed `220px` blueprint-navy left navigation rail (wordmark, full-width ledger switcher, 5 vertical nav links, and a bottom-left footer with the 3-state `淺色/深色/自動` theme toggle, account email + logout, and `v{version}`); workspace to the right (`max-width: 1120px`, `380px minmax(0, 1fr)` grid with `24px` gap). Left column holds the sticky quick-entry sheet; right column holds two simplified overview sheets (`本月預算` and `最近交易`).
-
-## Elevation, Depth & Shapes
-
-- **Zero Drop Shadows**: All surfaces are completely flat; visual separation comes exclusively from surface contrast and `1px` structural rules.
-- **Corners**: `4px` on sheets and controls, `2px` on square color marks and progress bars. Zero pill shapes.
-- **No Side Stripes**: No colored `border-left` or `border-right` above `1px` on cards, list items, or callouts.
-
-## Motion & Browser Surfaces
-
-- **Signature Transitions**: Ledger identity top bar on the entry sheet transitions over `180ms` when switching ledgers; new transaction rows reveal top-down via `clip-path` (`220ms cubic-bezier(0.16, 1, 0.3, 1)`). All motion disables under `prefers-reduced-motion: reduce`.
-- **Browser Surfaces**: `<meta name="color-scheme" content="light dark">` + `:root { color-scheme: light dark; accent-color: var(--accent); scrollbar-color: ... }` (keeping default accessible scrollbar width, never `thin`), themed `::selection`, `caret-color`, `:focus-visible`, and `@media (forced-colors: active)` support.
+## 6. Accessibility & Motion
+- All interactive controls support keyboard navigation and visible `:focus-visible` outlines (`--line` on surfaces, `--shell-ink` on dark shell).
+- Selected category chips and over-budget tags use `--income-ink` (`#FFFFFF` light / `#0B0D10` dark) to maintain WCAG AA contrast in both themes.
+- All transitions and keyframe animations respect `@media (prefers-reduced-motion: reduce)`.
+- Authoritative specification: [docs/UI-SPEC.md](docs/UI-SPEC.md).

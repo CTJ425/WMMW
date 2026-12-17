@@ -1,0 +1,136 @@
+/* Edit sheet (UI-SPEC §10) — values follow artifacts/app.html (.sheet, .scrim). */
+
+.sheet {
+  /* Native <dialog>: reset UA box, then pin to the bottom on phones. */
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sheet-shadow);
+  animation: sheet-up .26s var(--ease);
+}
+
+.sheet::backdrop {
+  background: rgba(10, 12, 15, .45);
+  animation: sheet-fade .2s var(--ease);
+}
+
+.sheet-inner {
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.sheet .grab {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 12px;
+  border-radius: 2px;
+  background: var(--rule-2);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sheet-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+}
+
+.sheet-form {
+  display: grid;
+  gap: 10px;
+}
+
+.sheet-label {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.sheet-label .field {
+  font-size: 15px;
+}
+
+.sheet-error {
+  margin: 12px 0 0;
+  color: var(--over);
+  font-size: 13px;
+}
+
+.sheet-acts {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn.danger {
+  border-color: var(--rule-2);
+  color: var(--over);
+}
+
+/* Second press deletes: solid red so the armed state reads at a glance. */
+.btn.danger.confirm {
+  border-color: var(--over);
+  background: var(--over);
+  color: var(--income-ink);
+  font-weight: 700;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sheet {
+    inset: 0;
+    margin: auto;
+    border-radius: 10px;
+    animation: sheet-fade .2s var(--ease);
+  }
+
+  .sheet .grab {
+    display: none;
+  }
+
+  .sheet-inner {
+    padding: 18px 20px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet::backdrop {
+    animation: none;
+  }
+}

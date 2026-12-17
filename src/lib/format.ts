@@ -33,7 +33,7 @@ export const formatShortDateWithDay = (dateStr: string): string => {
   if (parts.length === 3) {
     const [y, m, d] = parts;
     const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
-    return `${Number(m)}/${Number(d)}（${DAY_NAMES[dateObj.getDay()]}）`;
+    return `${Number(m)}/${Number(d)}（週${DAY_NAMES[dateObj.getDay()]}）`;
   }
   return dateStr;
 };

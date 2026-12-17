@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個人記帳 · 改版預覽</title>
+<style>
+:root { --shell: #23272D; --ground: #E6EAEE; --ink: #1A1E23; --ink-2: #4A535E; --rule: #CDD4DB; --blue: #0070BD; --amber: #E8A317; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; color: var(--ink); background: var(--ground); line-height: 1.6; }
+header { background: var(--shell); color: #fff; padding: 32px 32px 28px; }
+.lines { display: grid; gap: 6px; margin-bottom: 18px; }
+.lines span { height: 6px; border-radius: 3px; }
+h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: .04em; }
+header p { margin: 0; color: #C3CAD2; max-width: 72ch; }
+.wrap { padding: 28px 32px 48px; max-width: 1500px; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 36px; }
+.notes div { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.notes h2 { font-size: 15px; margin: 0 0 4px; }
+.notes p { margin: 0; font-size: 14px; color: var(--ink-2); }
+section.screen { margin-bottom: 44px; }
+section.screen > h2 { font-size: 20px; margin: 0 0 4px; }
+section.screen > p { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; max-width: 80ch; }
+.frames { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+figure { margin: 0; }
+figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+.phone iframe { width: 390px; height: 844px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; display: block; }
+.desk { width: 680px; height: 425px; overflow: hidden; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+.desk iframe { width: 1280px; height: 800px; border: 0; transform: scale(.53125); transform-origin: 0 0; display: block; }
+a { color: var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <div class="lines" aria-hidden="true"><span style="background:var(--blue);width:220px"></span><span style="background:var(--amber);width:140px"></span></div>
+  <h1>個人記帳 · 改版預覽</h1>
+  <p>方向：捷運指標系統。每本帳是一條路線（個人帳本為藍線，家庭帳本為橘線），每筆交易是路線上的一站。所有畫面都可以實際操作，資料全部為示範資料。</p>
+</header>
+<div class="wrap">
+  <div class="notes">
+    <div><h2>導覽改成 4 個分頁</h2><p>記帳、明細、本月、設定。原本的圖表與預算合併成「本月」，設定預算移到「設定 → 預算」。</p></div>
+    <div><h2>目前帳本一眼就看得到</h2><p>頂欄下方的色帶、記帳按鈕「記入 個人帳本」、明細的路線都使用目前帳本的顏色。切換帳本時三處一起換色。</p></div>
+    <div><h2>手機記帳不用捲動</h2><p>金額固定在上方，鍵盤與儲存按鈕固定在下方，只有分類區可以捲動。儲存後會出現提示並提供「復原」。</p></div>
+    <div><h2>直接開完整原型</h2><p><a href="app.html#home">app.html</a>：調整視窗寬度就能看到手機版與桌機版（1024px 以上切換）。網址加上 <code>?theme=dark</code> 可以強制深色模式。</p></div>
+  </div>
+
+  <section class="screen">
+    <h2>記帳</h2>
+    <p>依序點數字鍵、分類，再按「記入 個人帳本」，按鈕會顯示這筆要記進哪本帳。桌機版右側會顯示本月預算和最近的交易。右邊的手機畫面示範深色模式加家庭帳本。</p>
+    <div class="frames">
+      <figure class="phone"><iframe src="app.html#home" title="記帳 手機 淺色" loading="lazy"></iframe><figcaption>手機 · 淺色 · 個人帳本</figcaption></figure>
+      <figure class="phone"><iframe src="app.html?theme=dark&amp;ledger=family#home" title="記帳 手機 深色 家庭" loading="lazy"></iframe><figcaption>手機 · 深色 · 家庭帳本</figcaption></figure>
+      <figure><div class="desk"><iframe src="app.html#home" title="記帳 桌機" loading="lazy"></iframe></div><figcaption>桌機 · 1280 × 800</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>明細</h2>
+    <p>一條路線串起整個月，每一天是一站，站名旁顯示當天小計。可以切換月份、依分類篩選、搜尋備註；點一筆交易會開啟編輯面板。</p>
+    <div class="frames">
+      <figure class="phone"><iframe src="app.html#tx" title="明細 手機" loading="lazy"></iframe><figcaption>手機 · 淺色</figcaption></figure>
+      <figure class="phone"><iframe src="app.html?theme=dark#tx" title="明細 手機 深色" loading="lazy"></iframe><figcaption>手機 · 深色</figcaption></figure>
+      <figure><div class="desk"><iframe src="app.html?ledger=family#tx" title="明細 桌機 家庭" loading="lazy"></iframe></div><figcaption>桌機 · 家庭帳本</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>本月</h2>
+    <p>最上面是預算剩餘，黑色直線代表「照今天的進度應該用到哪裡」。超支的分類排在最前面並標成紅色。往下是支出分布，以及週／月／年的趨勢圖。</p>
+    <div class="frames">
+      <figure class="phone"><iframe src="app.html#month" title="本月 手機" loading="lazy"></iframe><figcaption>手機 · 淺色</figcaption></figure>
+      <figure class="phone"><iframe src="app.html?theme=dark#month" title="本月 手機 深色" loading="lazy"></iframe><figcaption>手機 · 深色</figcaption></figure>
+      <figure><div class="desk"><iframe src="app.html#month" title="本月 桌機" loading="lazy"></iframe></div><figcaption>桌機</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>設定與分類管理</h2>
+    <p>設定依「目前帳本」、「帳本與成員」、「其他」分成三組。分類管理以群組顏色帶標示各群組；已封存的分類加上刪除線。白名單、帳本管理、週期性項目會沿用同一套版型。</p>
+    <div class="frames">
+      <figure class="phone"><iframe src="app.html#settings" title="設定 手機" loading="lazy"></iframe><figcaption>設定 · 淺色</figcaption></figure>
+      <figure class="phone"><iframe src="app.html?theme=dark#categories" title="分類 手機 深色" loading="lazy"></iframe><figcaption>分類管理 · 深色</figcaption></figure>
+      <figure><div class="desk"><iframe src="app.html#categories" title="分類 桌機" loading="lazy"></iframe></div><figcaption>分類管理 · 桌機</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>登入</h2>
+    <p>兩條路線色帶代表個人帳本與家庭帳本，並說明只有白名單內的帳號可以登入。</p>
+    <div class="frames">
+      <figure class="phone"><iframe src="app.html#login" title="登入 手機" loading="lazy"></iframe><figcaption>手機</figcaption></figure>
+      <figure><div class="desk"><iframe src="app.html#login" title="登入 桌機" loading="lazy"></iframe></div><figcaption>桌機</figcaption></figure>
+    </div>
+  </section>
+</div>
+</body>
+</html>

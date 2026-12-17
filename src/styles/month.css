@@ -1,0 +1,85 @@
+/* 本月 (UI-SPEC §7.2–7.3) — values follow artifacts/app.html (.stack, .legend-row, .chart). */
+
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 4px 16px 14px;
+}
+
+.stack span {
+  min-width: 2px;
+  border-radius: 2px;
+}
+
+.legend-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.legend-row .pct {
+  width: 48px;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: right;
+}
+
+.legend-row b {
+  min-width: 64px;
+  text-align: right;
+}
+
+.chart {
+  padding: 0 8px 12px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart .grid line {
+  stroke: var(--rule);
+}
+
+.chart .axis text {
+  fill: var(--ink-3);
+  font-size: 11px;
+}
+
+.chart .val {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chart .ln {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .2s var(--ease);
+}
+
+.chart .st {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.chart .st.cur {
+  fill: var(--line);
+  stroke: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart .ln {
+    transition: none;
+  }
+}

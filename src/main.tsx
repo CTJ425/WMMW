@@ -1,18 +1,17 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { UpdatePrompt } from './components/UpdatePrompt';
 import './style.css';
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.error('Service worker registration failed:', err);
-    });
-  });
+// Cache left behind by the hand-written service worker before vite-plugin-pwa.
+if ('caches' in window) {
+  void caches.delete('ivan-account-shell-v1').catch(() => {});
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
+    <UpdatePrompt />
   </React.StrictMode>,
 );

@@ -1,0 +1,385 @@
+/* App shell — docs/UI-SPEC.md §4. Values follow artifacts/app.html (Shell, Desktop). */
+
+.app {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  height: 100dvh;
+}
+
+/* ---------- Phone: top bar + band + tab bar ---------- */
+.topbar {
+  background: var(--shell);
+  color: var(--shell-ink);
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top) 12px 0 16px;
+  box-sizing: content-box;
+}
+
+.wordmark {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: .04em;
+}
+
+.band,
+.rail-band {
+  background: var(--line);
+  transition: background-color .2s var(--ease);
+}
+
+.band {
+  height: 6px;
+}
+
+.main {
+  overflow: auto;
+  min-height: 0;
+}
+
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 56px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  position: relative;
+}
+
+.tab[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28%;
+  right: 28%;
+  height: 3px;
+  background: var(--line);
+  border-radius: 0 0 2px 2px;
+}
+
+.rail,
+.rail-band {
+  display: none;
+}
+
+/* ---------- Ledger switcher ---------- */
+.ledger-switch {
+  position: relative;
+}
+
+.ledger-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  max-width: 60vw;
+  padding: 0 10px;
+  background: var(--shell-2);
+  border: 0;
+  border-radius: var(--r);
+  color: var(--shell-ink);
+  font-weight: 500;
+}
+
+.ledger-btn:disabled {
+  cursor: default;
+  color: var(--shell-muted);
+}
+
+.ledger-btn-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger-btn .sw {
+  flex: none;
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  transition: background-color .2s var(--ease);
+}
+
+.ledger-btn svg.i {
+  color: var(--shell-muted);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 220px;
+  max-width: calc(100vw - 16px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  box-shadow: 0 12px 32px rgba(15, 20, 26, .2);
+  padding: 6px;
+}
+
+.ledger-switch-rail .menu {
+  right: auto;
+  left: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  text-align: left;
+}
+
+.menu-item:hover {
+  background: var(--sunk);
+}
+
+.menu-sw {
+  flex: none;
+  width: 22px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.menu-sw-personal {
+  background: var(--personal);
+}
+
+.menu-sw-shared {
+  background: var(--family);
+}
+
+.menu-text {
+  min-width: 0;
+}
+
+.menu-name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.menu-scope {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.menu-check {
+  margin-left: auto;
+  color: var(--ink-2);
+  display: flex;
+}
+
+/* ---------- Focus on the dark shell (plan R3) ---------- */
+.topbar :focus-visible,
+.rail :focus-visible {
+  outline-color: var(--shell-ink);
+}
+
+.menu :focus-visible {
+  outline-color: var(--line);
+}
+
+/* ---------- Desktop: rail + rail band ---------- */
+@media (min-width: 1024px) {
+  .app {
+    grid-template-columns: 232px 6px 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .topbar,
+  .band,
+  .tabbar {
+    display: none;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 14px;
+    background: var(--shell);
+    color: var(--shell-ink);
+    position: relative;
+    min-height: 0;
+  }
+
+  .rail-band {
+    display: block;
+  }
+
+  .rail .wordmark {
+    font-size: 19px;
+    padding: 0 6px;
+  }
+
+  .rail .ledger-btn {
+    width: 100%;
+    max-width: none;
+    height: 40px;
+    justify-content: flex-start;
+  }
+
+  .rail .ledger-btn svg.i {
+    margin-left: auto;
+  }
+
+  .rail-nav {
+    display: grid;
+    gap: 2px;
+  }
+
+  .rail-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 42px;
+    padding: 0 10px;
+    border-radius: var(--r);
+    color: var(--shell-muted);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .rail-link:hover {
+    background: var(--shell-2);
+    color: var(--shell-ink);
+  }
+
+  .rail-link[aria-current="page"] {
+    background: var(--shell-2);
+    color: var(--shell-ink);
+    font-weight: 700;
+  }
+
+  .rail-link[aria-current="page"] svg.i {
+    color: var(--line);
+  }
+
+  .rail-foot {
+    margin-top: auto;
+    padding: 0 6px;
+    font-size: 12px;
+    color: var(--shell-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .main {
+    background: var(--ground);
+  }
+}
+
+@media (forced-colors: active) {
+  .tab[aria-current="page"],
+  .rail-link[aria-current="page"] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
+  .menu {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .rail-band,
+  .ledger-btn .sw {
+    transition: none;
+  }
+}
+
+/* ---------- Toast (UpdatePrompt; artifacts/app.html .toast) ---------- */
+.toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 50;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  background: var(--shell);
+  color: var(--shell-ink);
+  border-radius: var(--r);
+  box-shadow: 0 10px 30px rgba(10, 12, 15, .3);
+  animation: toast-up .26s var(--ease);
+}
+
+.toast .sw {
+  width: 6px;
+  align-self: stretch;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.toast-text {
+  flex: 1;
+  font-size: 14px;
+}
+
+.toast button {
+  height: 32px;
+  padding: 0 12px;
+  background: none;
+  border: 1px solid var(--shell-muted);
+  border-radius: 4px;
+  color: var(--shell-ink);
+  font-weight: 700;
+}
+
+.toast :focus-visible {
+  outline-color: var(--shell-ink);
+}
+
+@keyframes toast-up {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toast {
+    bottom: 24px;
+    left: auto;
+    right: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

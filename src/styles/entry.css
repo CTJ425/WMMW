@@ -1,0 +1,307 @@
+/* 記帳 — docs/UI-SPEC.md §5; values follow artifacts/app.html (記帳, Desktop). */
+
+.home-desk {
+  height: 100%;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.entry-error {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--over-tint);
+  color: var(--over);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.remain-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 21px;
+  padding: 8px 16px;
+  background: var(--line-tint);
+  color: var(--ink-2);
+  font-size: 13px;
+  transition: background-color .2s var(--ease);
+}
+
+.remain-row b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.remain-row b.over {
+  color: var(--over);
+}
+
+.amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 8px;
+}
+
+.amount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.amount .cur {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.amount output {
+  overflow: hidden;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount output.empty {
+  color: var(--rule-2);
+}
+
+.amount-expr {
+  margin-top: -4px;
+  padding: 0 16px 8px;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-align: right;
+}
+
+/* ---------- Categories: the only scrolling area ---------- */
+.cat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 16px 8px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--sunk);
+}
+
+.cat-group {
+  margin-top: 8px;
+}
+
+.cat-group-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 42px;
+  /* Narrow right padding: four-character names fit before the ellipsis, as in the prototype. */
+  padding: 0 2px 0 8px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cat .chip {
+  width: 8px;
+  height: 18px;
+  background: var(--c);
+}
+
+.cat-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Light: white on dark group colours. Dark: #0B0D10 (--income-ink) on bright group colours (WCAG AA >= 5.5:1). */
+.cat[aria-pressed="true"] {
+  background: var(--c);
+  border-color: var(--c);
+  color: var(--income-ink);
+  font-weight: 700;
+}
+
+.cat[aria-pressed="true"] .chip {
+  background: var(--income-ink);
+}
+
+.cat-empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.cat-empty p {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- Date / note ---------- */
+.meta-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+.meta-row .field {
+  height: 38px;
+}
+
+.date-field {
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.date-field svg.i {
+  color: var(--ink-2);
+}
+
+/* Transparent native picker over the visible label (tap opens the system date picker). */
+.date-field .native-date-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---------- Keypad ---------- */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border-top: 1px solid var(--rule);
+}
+
+.keypad button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.keypad button:active {
+  background: var(--sunk);
+}
+
+.keypad button.op {
+  background: var(--sunk);
+  color: var(--ink-2);
+  font-size: 19px;
+}
+
+.keypad button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- Save ---------- */
+.save-wrap {
+  padding: 8px 12px 10px;
+  background: var(--surface);
+}
+
+.save-wrap .form-error {
+  margin: 0 0 8px;
+  color: var(--over);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.save {
+  width: 100%;
+  height: 52px;
+  font-size: 17px;
+}
+
+.overview {
+  display: none;
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 1024px) {
+  .home-desk {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 20px;
+    align-items: start;
+    height: auto;
+    max-width: 1180px;
+    padding: 28px 32px;
+  }
+
+  .entry {
+    position: sticky;
+    top: 28px;
+    height: auto;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+  }
+
+  .cat-scroll {
+    max-height: 300px;
+  }
+
+  /* UI-SPEC §5.3 (2026-12-02): the keypad stays on desktop, with 40px keys. */
+  .keypad button {
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .overview {
+    display: block;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remain-row {
+    transition: none;
+  }
+}

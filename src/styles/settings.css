@@ -1,0 +1,426 @@
+/* Settings and management pages (UI-SPEC §8) — values follow artifacts/app.html. */
+
+.set-group {
+  margin-bottom: 18px;
+}
+
+.set-group h2 {
+  margin: 0 0 6px 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.set-row + .set-row,
+.set-row + .set-theme-expand,
+.set-theme-expand + .set-row {
+  border-top: 1px solid var(--rule);
+}
+
+.set-row:hover:not(:disabled) {
+  background: var(--sunk);
+}
+
+.set-row:disabled {
+  color: var(--ink-3);
+  cursor: default;
+  opacity: .6;
+}
+
+.set-row .ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r);
+  background: var(--sunk);
+  color: var(--ink-2);
+}
+
+.set-row .ico svg.i {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+
+.set-row .lbl {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.set-row .lbl small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.set-row .val {
+  flex: none;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.set-row > svg.i {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+}
+
+.set-theme-expand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 12px 58px;
+  background: var(--sunk);
+}
+
+.set-theme-hint {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.set-status {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.set-foot {
+  margin: 12px 0 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- Subpage header & shared rows (UI-SPEC §8.2, §8.3) ---------- */
+.sub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sub-note {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.grp {
+  border-top: 1px solid var(--rule);
+}
+
+.grp:first-child {
+  border-top: 0;
+}
+
+.grp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.grp-head .line {
+  flex: none;
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.grp-head b {
+  flex: 1;
+  min-width: 0;
+}
+
+.grp-head b.arch {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.grp-count {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.grp-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 14px 52px;
+}
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cat-chip:hover {
+  border-color: var(--rule-2);
+}
+
+.cat-chip.active {
+  border-color: var(--line);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.cat-chip.arch {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.cat-chip.add {
+  background: none;
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+.grp-edit,
+.cat-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--rule);
+  background: var(--sunk);
+}
+
+.cat-edit {
+  padding-left: 52px;
+}
+
+.inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline-bar .field {
+  flex: 1;
+  min-width: 140px;
+}
+
+.inline-bar.danger-bar {
+  padding: 10px 14px;
+  border-top: 1px solid var(--rule);
+  background: var(--over-tint);
+}
+
+.inline-bar.danger-bar .danger-msg {
+  flex: 1;
+  min-width: 160px;
+  color: var(--over);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Color swatches (UI-SPEC §8.2) */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch {
+  display: block;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.swatch.on {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+
+/* Bottom add row inside panel */
+.add-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.add-row.with-swatches {
+  grid-template-columns: 1fr auto;
+}
+
+.add-row.with-swatches .swatches {
+  grid-column: 1 / -1;
+}
+
+.add-row.triple {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .add-row.with-swatches {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .add-row.with-swatches .swatches {
+    grid-column: auto;
+  }
+
+  .add-row.triple {
+    grid-template-columns: 1.3fr 1fr auto;
+  }
+}
+
+/* Generic segmented rows for budgets, recurring, ledgers, whitelist */
+.sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.sub-row + .sub-row {
+  border-top: 1px solid var(--rule);
+}
+
+.sub-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sub-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sub-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.sub-row-meta {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.sub-row-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sub-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--sunk);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sub-amt {
+  margin-right: 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Multi-field add form (RecurringSettings) */
+.add-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.add-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.add-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .add-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.field-stack {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.field-stack .field {
+  font-size: 15px;
+}
+
+/* Member rows nested inside a ledger group */
+.member-list {
+  border-top: 1px solid var(--rule);
+}
+
+.member-add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--sunk);
+}
