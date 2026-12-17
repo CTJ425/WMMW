@@ -1,109 +1,104 @@
-/* App shell — docs/UI-SPEC.md §4. Values follow artifacts/app.html (Shell, Desktop). */
+/* App shell — Strata airy top bar with segmented pill nav & status pills. */
 
 .app {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto 1fr auto;
   height: 100dvh;
+  background: var(--ground);
 }
 
-/* ---------- Phone: top bar + band + tab bar ---------- */
+/* ---------- Topbar (Phone & Desktop) ---------- */
 .topbar {
-  background: var(--shell);
-  color: var(--shell-ink);
-  min-height: 52px;
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: env(safe-area-inset-top) 12px 0 16px;
+  gap: 12px;
+  min-height: 58px;
+  padding: env(safe-area-inset-top) 16px 0 16px;
   box-sizing: content-box;
+  background: var(--shell);
+  color: var(--shell-ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .wordmark {
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: .04em;
-}
-
-.band,
-.rail-band {
-  background: var(--line);
-  transition: background-color .2s var(--ease);
-}
-
-.band {
-  height: 6px;
-}
-
-.main {
-  overflow: auto;
-  min-height: 0;
-}
-
-.tabbar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background: var(--surface);
-  border-top: 1px solid var(--rule);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 56px;
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  position: relative;
-}
-
-.tab[aria-current="page"] {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  font-weight: 700;
+  white-space: nowrap;
 }
 
-.tab[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 28%;
-  right: 28%;
-  height: 3px;
-  background: var(--line);
-  border-radius: 0 0 2px 2px;
-}
-
-.rail,
-.rail-band {
+/* Segmented navigation bar (visible on desktop) */
+.topbar-nav {
   display: none;
 }
 
-/* ---------- Ledger switcher ---------- */
+.topbar-ver {
+  display: none;
+}
+
+/* Quick theme toggle (Strata top-right crescent moon / sun) */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.theme-toggle:hover {
+  background: var(--shell-2);
+  color: var(--ink);
+}
+
+/* ---------- Ledger switcher pill ---------- */
 .ledger-switch {
   position: relative;
 }
 
 .ledger-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   height: 36px;
-  max-width: 60vw;
-  padding: 0 10px;
-  background: var(--shell-2);
-  border: 0;
-  border-radius: var(--r);
-  color: var(--shell-ink);
-  font-weight: 500;
+  max-width: 52vw;
+  padding: 0 12px 0 11px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--pill-shadow);
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.ledger-btn:hover:not(:disabled) {
+  background: var(--sunk);
+  border-color: var(--rule-2);
 }
 
 .ledger-btn:disabled {
   cursor: default;
-  color: var(--shell-muted);
+  color: var(--ink-3);
+  box-shadow: none;
 }
 
 .ledger-btn-name {
@@ -114,35 +109,30 @@
 
 .ledger-btn .sw {
   flex: none;
-  width: 18px;
-  height: 6px;
-  border-radius: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--line);
-  transition: background-color .2s var(--ease);
+  transition: background-color 0.2s var(--ease);
 }
 
 .ledger-btn svg.i {
-  color: var(--shell-muted);
+  color: var(--ink-3);
 }
 
 .menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   right: 0;
-  z-index: 30;
-  min-width: 220px;
-  max-width: calc(100vw - 16px);
+  z-index: 40;
+  min-width: 232px;
+  max-width: calc(100vw - 24px);
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule);
-  border-radius: var(--r);
-  box-shadow: 0 12px 32px rgba(15, 20, 26, .2);
+  border-radius: 14px;
+  box-shadow: var(--menu-shadow);
   padding: 6px;
-}
-
-.ledger-switch-rail .menu {
-  right: auto;
-  left: 0;
 }
 
 .menu-item {
@@ -150,12 +140,13 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px;
+  padding: 10px 12px;
   background: none;
   border: 0;
-  border-radius: 4px;
+  border-radius: 10px;
   color: inherit;
   text-align: left;
+  transition: background-color 0.14s var(--ease);
 }
 
 .menu-item:hover {
@@ -164,9 +155,9 @@
 
 .menu-sw {
   flex: none;
-  width: 22px;
-  height: 8px;
-  border-radius: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
 .menu-sw-personal {
@@ -183,6 +174,8 @@
 
 .menu-name {
   display: block;
+  font-size: 14px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -194,112 +187,127 @@
 
 .menu-check {
   margin-left: auto;
-  color: var(--ink-2);
+  color: var(--line);
   display: flex;
 }
 
-/* ---------- Focus on the dark shell (plan R3) ---------- */
-.topbar :focus-visible,
-.rail :focus-visible {
-  outline-color: var(--shell-ink);
+/* ---------- Main scroll area ---------- */
+.main {
+  overflow: auto;
+  min-height: 0;
+  background: var(--ground);
 }
 
-.menu :focus-visible {
-  outline-color: var(--line);
+/* ---------- Mobile bottom tab bar ---------- */
+.tabbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--rule);
 }
 
-/* ---------- Desktop: rail + rail band ---------- */
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 50px;
+  border-radius: 12px;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.tab[aria-current="page"] {
+  background: var(--line-tint);
+  color: var(--line);
+  font-weight: 700;
+}
+
+/* ---------- Desktop (>= 1024px): Strata horizontal topbar ---------- */
 @media (min-width: 1024px) {
   .app {
-    grid-template-columns: 232px 6px 1fr;
-    grid-template-rows: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
-  .topbar,
-  .band,
-  .tabbar {
-    display: none;
+  .topbar {
+    min-height: 64px;
+    padding: 0 28px;
   }
 
-  .rail {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding: 20px 14px;
-    background: var(--shell);
-    color: var(--shell-ink);
-    position: relative;
-    min-height: 0;
+  .topbar-left {
+    gap: 24px;
   }
 
-  .rail-band {
-    display: block;
-  }
-
-  .rail .wordmark {
+  .wordmark {
     font-size: 19px;
-    padding: 0 6px;
   }
 
-  .rail .ledger-btn {
-    width: 100%;
-    max-width: none;
-    height: 40px;
-    justify-content: flex-start;
-  }
-
-  .rail .ledger-btn svg.i {
-    margin-left: auto;
-  }
-
-  .rail-nav {
-    display: grid;
-    gap: 2px;
-  }
-
-  .rail-link {
-    display: flex;
+  .topbar-nav {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    height: 42px;
-    padding: 0 10px;
-    border-radius: var(--r);
+    gap: 4px;
+    padding: 4px;
+    background: var(--shell-2);
+    border: 1px solid var(--rule);
+    border-radius: 13px;
+  }
+
+  .topbar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
     color: var(--shell-muted);
+    font-size: 14px;
     font-weight: 500;
     text-decoration: none;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
   }
 
-  .rail-link:hover {
-    background: var(--shell-2);
-    color: var(--shell-ink);
+  .topbar-link:hover {
+    color: var(--ink);
   }
 
-  .rail-link[aria-current="page"] {
-    background: var(--shell-2);
-    color: var(--shell-ink);
+  .topbar-link[aria-current="page"] {
+    background: var(--surface);
+    color: var(--ink);
     font-weight: 700;
+    box-shadow: var(--pill-shadow);
   }
 
-  .rail-link[aria-current="page"] svg.i {
+  .topbar-link[aria-current="page"] svg.i {
     color: var(--line);
   }
 
-  .rail-foot {
-    margin-top: auto;
-    padding: 0 6px;
+  .topbar-ver {
+    display: inline-flex;
+    align-items: center;
     font-size: 12px;
-    color: var(--shell-muted);
+    color: var(--ink-3);
     font-variant-numeric: tabular-nums;
+    padding-left: 4px;
   }
 
-  .main {
-    background: var(--ground);
+  .ledger-btn {
+    max-width: 240px;
+  }
+
+  .tabbar {
+    display: none;
   }
 }
 
 @media (forced-colors: active) {
   .tab[aria-current="page"],
-  .rail-link[aria-current="page"] {
+  .topbar-link[aria-current="page"] {
     outline: 2px solid CanvasText;
     outline-offset: -2px;
   }
@@ -310,18 +318,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .band,
-  .rail-band,
-  .ledger-btn .sw {
+  .ledger-btn,
+  .ledger-btn .sw,
+  .topbar-link,
+  .tab,
+  .theme-toggle {
     transition: none;
   }
 }
 
-/* ---------- Toast (UpdatePrompt; artifacts/app.html .toast) ---------- */
+/* ---------- Toast (UpdatePrompt & save confirmation) ---------- */
 .toast {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: 16px;
+  right: 16px;
   bottom: calc(76px + env(safe-area-inset-bottom));
   z-index: 50;
   max-width: 440px;
@@ -329,38 +339,42 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 12px 12px 14px;
-  background: var(--shell);
-  color: var(--shell-ink);
-  border-radius: var(--r);
-  box-shadow: 0 10px 30px rgba(10, 12, 15, .3);
-  animation: toast-up .26s var(--ease);
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: var(--menu-shadow);
+  animation: toast-up 0.24s var(--ease);
 }
 
 .toast .sw {
-  width: 6px;
-  align-self: stretch;
-  border-radius: 3px;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
   background: var(--line);
 }
 
 .toast-text {
   flex: 1;
   font-size: 14px;
+  font-weight: 500;
 }
 
 .toast button {
   height: 32px;
   padding: 0 12px;
-  background: none;
-  border: 1px solid var(--shell-muted);
-  border-radius: 4px;
-  color: var(--shell-ink);
-  font-weight: 700;
+  background: var(--sunk);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.toast :focus-visible {
-  outline-color: var(--shell-ink);
+.toast button:hover {
+  background: var(--rule);
 }
 
 @keyframes toast-up {

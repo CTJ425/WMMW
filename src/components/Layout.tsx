@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/useAuth';
 import { fetchLedgers, runLedgerRecurringRules } from '../lib/api';
+import { useTheme } from '../lib/theme';
 import type { Ledger } from '../lib/types';
 import { Icon, type IconName } from './Icon';
 import type { LedgerOutletContext } from './ledgerContext';
@@ -18,7 +19,6 @@ interface NavItemDef {
   end?: boolean;
 }
 
-// docs/UI-SPEC.md §4.4
 const NAV_ITEMS: NavItemDef[] = [
   { to: '/', label: '記帳', icon: 'pen', end: true },
   { to: '/transactions', label: '明細', icon: 'list' },
@@ -38,7 +38,6 @@ interface LedgerSwitcherProps {
   variant: 'topbar' | 'rail';
 }
 
-// Each instance owns its open state and menu id, so at most one menu is ever in the DOM.
 const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
   ledgers,
   currentLedger,
@@ -64,8 +63,6 @@ const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
     );
     itemRefs.current[currentIndex]?.focus();
 
-    // `click`, not `mousedown`: the browser's own focus change runs before click,
-    // so moving focus back to the button here is not undone.
     const handleOutsideClick = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
@@ -109,7 +106,7 @@ const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
       >
         <span className="sw" aria-hidden="true" />
         <span className="ledger-btn-name">{currentLedger?.name ?? '載入中...'}</span>
-        <Icon name="down" size={16} />
+        <Icon name="down" size={14} />
       </button>
 
       {open && (
@@ -147,7 +144,7 @@ const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
                 </span>
                 {checked && (
                   <span className="menu-check">
-                    <Icon name="check" size={18} />
+                    <Icon name="check" size={16} />
                   </span>
                 )}
               </button>
@@ -159,13 +156,14 @@ const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
   );
 };
 
-// NavLink marks descendants active (settings sub-pages keep 設定 current, UI-SPEC §4.4);
-// `end` limits 記帳 to the exact root.
-const NavLinks: React.FC<{ className: string }> = ({ className }) => (
+const NavLinks: React.FC<{ className: string; iconSize?: number }> = ({
+  className,
+  iconSize = 18,
+}) => (
   <>
     {NAV_ITEMS.map((item) => (
       <NavLink key={item.to} to={item.to} end={item.end} className={className}>
-        <Icon name={item.icon} />
+        <Icon name={item.icon} size={iconSize} />
         <span>{item.label}</span>
       </NavLink>
     ))}
@@ -174,6 +172,7 @@ const NavLinks: React.FC<{ className: string }> = ({ className }) => (
 
 export const Layout: React.FC = () => {
   const { user } = useAuth();
+  const { preference, setPreference, systemTheme } = useTheme();
   const queryClient = useQueryClient();
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
@@ -185,6 +184,11 @@ export const Layout: React.FC = () => {
       return '';
     }
   });
+
+  const effectiveTheme = preference === 'auto' ? systemTheme : preference;
+  const toggleTheme = () => {
+    setPreference(effectiveTheme === 'dark' ? 'light' : 'dark');
+  };
 
   useEffect(() => {
     const onOnline = () => setIsOffline(false);
@@ -240,7 +244,7 @@ export const Layout: React.FC = () => {
     }
   }, [currentLedger, selectedLedgerId]);
 
-  // The active ledger's line colour is driven by this attribute (tokens.css layer 3).
+  // The active ledger's accent colour is driven by this attribute (tokens.css layer 3).
   const ledgerKind = currentLedger?.kind ?? 'personal';
   useEffect(() => {
     document.documentElement.dataset.ledger = ledgerKind;
@@ -265,21 +269,28 @@ export const Layout: React.FC = () => {
         跳至主要內容
       </a>
 
-      <aside className="rail" aria-label="側欄">
-        <div className="wordmark">個人記帳</div>
-        <LedgerSwitcher {...switcherProps} variant="rail" />
-        <nav className="rail-nav" aria-label="側欄導覽">
-          <NavLinks className="rail-link" />
-        </nav>
-        <div className="rail-foot">v{__APP_VERSION__}</div>
-      </aside>
-      <div className="rail-band" aria-hidden="true" />
-
       <header className="topbar">
-        <div className="wordmark">個人記帳</div>
-        <LedgerSwitcher {...switcherProps} variant="topbar" />
+        <div className="topbar-left">
+          <div className="wordmark">個人記帳</div>
+          <nav className="topbar-nav" aria-label="側欄導覽">
+            <NavLinks className="topbar-link" iconSize={16} />
+          </nav>
+        </div>
+
+        <div className="topbar-right">
+          <LedgerSwitcher {...switcherProps} variant="topbar" />
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={effectiveTheme === 'dark' ? '切換為淺色外觀' : '切換為深色外觀'}
+            title={effectiveTheme === 'dark' ? '切換為淺色外觀' : '切換為深色外觀'}
+          >
+            <Icon name={effectiveTheme === 'dark' ? 'sun' : 'moon'} size={18} />
+          </button>
+          <span className="topbar-ver">v{__APP_VERSION__}</span>
+        </div>
       </header>
-      <div className="band" aria-hidden="true" />
 
       <main id="main-content" className="main" tabIndex={-1}>
         {isOffline && (
@@ -293,7 +304,7 @@ export const Layout: React.FC = () => {
       </main>
 
       <nav className="tabbar" aria-label="底部導覽">
-        <NavLinks className="tab" />
+        <NavLinks className="tab" iconSize={19} />
       </nav>
     </div>
   );

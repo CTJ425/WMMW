@@ -1,7 +1,7 @@
-/* Design tokens — 捷運指標系統 (Metro wayfinding). Source: docs/UI-SPEC.md §2.
+/* Design tokens — Strata Instrument Card system (Airy Light & Crisp Dark).
  *
- * Three layers, each owning its own variables so selector specificity never decides a value:
- *   1. :root            light base: neutrals, states, groups, raw ledger colours, derived --line*
+ * Three non-overlapping layers:
+ *   1. :root            light base: cool alabaster ground, crisp white cards, soft ambient elevation
  *   2. dark branches    redefine every variable that has a dark value, never --line*
  *   3. [data-ledger]    repoints --line* to the shared ledger, never touches raw colours
  * Light/dark follows the meta[name="color-scheme"] content written by src/lib/theme.ts.
@@ -11,56 +11,66 @@
 :root {
   color-scheme: light dark;
 
-  /* Shell */
-  --shell: #23272D;
-  --shell-2: #30363E;
-  --shell-ink: #FFFFFF;
-  --shell-muted: #B3BBC5;
+  /* Shell & topbar */
+  --shell: #FFFFFF;
+  --shell-2: #F1F3F7;
+  --shell-ink: #111827;
+  --shell-muted: #64748B;
 
-  /* Surfaces and rules */
-  --ground: #EEF1F4;
+  /* Surfaces & hairline rules */
+  --ground: #F6F7FA;
   --surface: #FFFFFF;
-  --sunk: #F4F6F8;
-  --rule: #D8DEE4;
-  --rule-2: #B4BDC6;
+  --sunk: #F1F3F7;
+  --rule: #E6E9EF;
+  --rule-2: #CFD6E0;
 
   /* Ink */
-  --ink: #1A1E23;
-  --ink-2: #4A535E;
-  --ink-3: #66707B;
+  --ink: #0F172A;
+  --ink-2: #475569;
+  --ink-3: #64748B;
 
-  /* States */
-  --over: #D6001C;
-  --over-tint: #FCE8EA;
-  --income: #00805A;
+  /* States (Strata telemetry semantics) */
+  --over: #DC2626;
+  --over-tint: #FEF2F2;
+  --income: #059669;
+  --income-tint: #ECFDF5;
   --income-ink: #FFFFFF;
-  --sheet-shadow: 0 -8px 32px rgba(15, 20, 26, .18);
+
+  /* Elevation */
+  --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --card-shadow-hover: 0 6px 20px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --pill-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --menu-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --sheet-shadow: 0 -8px 32px rgba(15, 23, 42, 0.16);
 
   /* Raw ledger line colours */
-  --personal: #0070BD;
+  --personal: #0284C7;
   --personal-ink: #FFFFFF;
-  --personal-tint: #E3EFF8;
-  --family: #E8A317;
-  --family-ink: #1A1E23;
-  --family-tint: #FBF1DC;
+  --personal-tint: #EFF6FF;
+  --family: #D97706;
+  --family-ink: #FFFFFF;
+  --family-tint: #FFFBEB;
 
-  /* Derived: the active ledger's line (layer 3 repoints these) */
+  /* Derived: the active ledger's accent (layer 3 repoints these) */
   --line: var(--personal);
   --line-ink: var(--personal-ink);
   --line-tint: var(--personal-tint);
 
-  /* Category groups: keys follow the previous palette's hue order */
-  --g1: #0B6FB8;
-  --g2: #D98200;
-  --g3: #008659;
-  --g4: #7A4FB0;
-  --g5: #C2307A;
-  --g6: #6E8B1F;
-  --g7: #0C8C99;
-  --g8: #A0662A;
+  /* Category groups */
+  --g1: #0284C7;
+  --g2: #D97706;
+  --g3: #059669;
+  --g4: #7C3AED;
+  --g5: #DB2777;
+  --g6: #65A30D;
+  --g7: #0891B2;
+  --g8: #B45309;
 
-  /* Shape and motion */
-  --r: 6px;
+  /* Shape & motion */
+  --r: 12px;
+  --r-card: 18px;
+  --r-sm: 8px;
+  --r-pill: 999px;
   --ease: cubic-bezier(.16, 1, .3, 1);
 
   accent-color: var(--line);
@@ -74,41 +84,48 @@
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
 
-  --shell: #0B0D10;
-  --shell-2: #1E232A;
-  --shell-muted: #9AA4AF;
+  --shell: #14171D;
+  --shell-2: #1E222B;
+  --shell-ink: #F1F5F9;
+  --shell-muted: #94A3B8;
 
-  --ground: #121519;
-  --surface: #1B1F24;
-  --sunk: #171A1F;
-  --rule: #2C333B;
-  --rule-2: #46505B;
+  --ground: #0D1015;
+  --surface: #161A22;
+  --sunk: #1E232D;
+  --rule: #262C38;
+  --rule-2: #3A4354;
 
-  --ink: #E8ECF0;
-  --ink-2: #AEB7C1;
-  --ink-3: #8D97A2;
+  --ink: #F1F5F9;
+  --ink-2: #A8B3C5;
+  --ink-3: #8391A7;
 
-  --over: #FF5C61;
-  --over-tint: #3A1C20;
-  --income: #33C48F;
-  --income-ink: #0B0D10;
-  --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, .5);
+  --over: #F87171;
+  --over-tint: #321A1E;
+  --income: #34D399;
+  --income-tint: #102B23;
+  --income-ink: #090D12;
 
-  --personal: #4AA3E8;
-  --personal-ink: #0B0D10;
-  --personal-tint: #172C3D;
-  --family: #F2B53A;
-  --family-ink: #0B0D10;
-  --family-tint: #382C12;
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --pill-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  --menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.55);
 
-  --g1: #4AA3E8;
-  --g2: #F0A43A;
-  --g3: #33B884;
-  --g4: #A783DB;
-  --g5: #E5679F;
-  --g6: #9DBB4A;
-  --g7: #36B5C2;
-  --g8: #C99257;
+  --personal: #38BDF8;
+  --personal-ink: #08131E;
+  --personal-tint: #13283B;
+  --family: #FBBF24;
+  --family-ink: #1A1304;
+  --family-tint: #322710;
+
+  --g1: #38BDF8;
+  --g2: #FBBF24;
+  --g3: #34D399;
+  --g4: #A78BFA;
+  --g5: #F472B6;
+  --g6: #A3E635;
+  --g7: #22D3EE;
+  --g8: #F59E0B;
 }
 
 /* ---------- Layer 2: dark (follow system) — keep identical to the block above ---------- */
@@ -116,41 +133,48 @@
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
     color-scheme: dark;
 
-    --shell: #0B0D10;
-    --shell-2: #1E232A;
-    --shell-muted: #9AA4AF;
+    --shell: #14171D;
+    --shell-2: #1E222B;
+    --shell-ink: #F1F5F9;
+    --shell-muted: #94A3B8;
 
-    --ground: #121519;
-    --surface: #1B1F24;
-    --sunk: #171A1F;
-    --rule: #2C333B;
-    --rule-2: #46505B;
+    --ground: #0D1015;
+    --surface: #161A22;
+    --sunk: #1E232D;
+    --rule: #262C38;
+    --rule-2: #3A4354;
 
-    --ink: #E8ECF0;
-    --ink-2: #AEB7C1;
-    --ink-3: #8D97A2;
+    --ink: #F1F5F9;
+    --ink-2: #A8B3C5;
+    --ink-3: #8391A7;
 
-    --over: #FF5C61;
-    --over-tint: #3A1C20;
-    --income: #33C48F;
-    --income-ink: #0B0D10;
-    --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, .5);
+    --over: #F87171;
+    --over-tint: #321A1E;
+    --income: #34D399;
+    --income-tint: #102B23;
+    --income-ink: #090D12;
 
-    --personal: #4AA3E8;
-    --personal-ink: #0B0D10;
-    --personal-tint: #172C3D;
-    --family: #F2B53A;
-    --family-ink: #0B0D10;
-    --family-tint: #382C12;
+    --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.24);
+    --pill-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    --menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.55);
 
-    --g1: #4AA3E8;
-    --g2: #F0A43A;
-    --g3: #33B884;
-    --g4: #A783DB;
-    --g5: #E5679F;
-    --g6: #9DBB4A;
-    --g7: #36B5C2;
-    --g8: #C99257;
+    --personal: #38BDF8;
+    --personal-ink: #08131E;
+    --personal-tint: #13283B;
+    --family: #FBBF24;
+    --family-ink: #1A1304;
+    --family-tint: #322710;
+
+    --g1: #38BDF8;
+    --g2: #FBBF24;
+    --g3: #34D399;
+    --g4: #A78BFA;
+    --g5: #F472B6;
+    --g6: #A3E635;
+    --g7: #22D3EE;
+    --g8: #F59E0B;
   }
 }
 

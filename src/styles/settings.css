@@ -1,29 +1,30 @@
-/* Settings and management pages (UI-SPEC §8) — values follow artifacts/app.html. */
+/* Settings and management pages — Strata grouped card rows & pill tags. */
 
 .set-group {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .set-group h2 {
-  margin: 0 0 6px 4px;
-  color: var(--ink-2);
+  margin: 0 0 8px 6px;
+  color: var(--ink-3);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .set-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  min-height: 52px;
-  padding: 10px 14px;
+  min-height: 56px;
+  padding: 12px 18px;
   border: 0;
   background: none;
   color: inherit;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.14s var(--ease);
 }
 
 .set-row + .set-row,
@@ -39,7 +40,7 @@
 .set-row:disabled {
   color: var(--ink-3);
   cursor: default;
-  opacity: .6;
+  opacity: 0.6;
 }
 
 .set-row .ico {
@@ -47,9 +48,9 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background: var(--sunk);
   color: var(--ink-2);
 }
@@ -63,11 +64,13 @@
 .set-row .lbl {
   flex: 1;
   min-width: 0;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .set-row .lbl small {
   display: block;
+  margin-top: 1px;
   color: var(--ink-3);
   font-size: 12px;
   font-weight: 400;
@@ -76,12 +79,13 @@
 .set-row .val {
   flex: none;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .set-row > svg.i {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   color: var(--ink-3);
 }
 
@@ -90,42 +94,43 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px 12px 58px;
-  background: var(--sunk);
+  padding: 12px 18px 14px 66px;
+  background: var(--ground);
 }
 
 .set-theme-hint {
-  color: var(--ink-2);
+  color: var(--ink-3);
   font-size: 12px;
 }
 
 .set-status {
-  margin: 0 0 12px;
-  padding: 10px 12px;
+  margin: 0 0 14px;
+  padding: 12px 16px;
   border: 1px solid var(--rule);
   border-radius: var(--r);
   background: var(--surface);
   color: var(--ink-2);
   font-size: 14px;
+  box-shadow: var(--card-shadow);
 }
 
 .set-foot {
-  margin: 12px 0 4px;
+  margin: 16px 0 4px;
   color: var(--ink-3);
   font-size: 12px;
   text-align: center;
 }
 
-/* ---------- Subpage header & shared rows (UI-SPEC §8.2, §8.3) ---------- */
+/* ---------- Subpage header & shared rows ---------- */
 .sub-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
 .sub-note {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   color: var(--ink-2);
   font-size: 13px;
 }
@@ -143,19 +148,20 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px 18px;
 }
 
 .grp-head .line {
   flex: none;
-  width: 28px;
-  height: 8px;
-  border-radius: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
 }
 
 .grp-head b {
   flex: 1;
   min-width: 0;
+  font-size: 15px;
 }
 
 .grp-head b.arch {
@@ -164,37 +170,42 @@
 }
 
 .grp-count {
-  color: var(--ink-2);
+  color: var(--ink-3);
   font-size: 13px;
 }
 
 .grp-cats {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 14px 14px 52px;
+  gap: 8px;
+  padding: 0 18px 16px 40px;
 }
 
 .cat-chip {
   display: inline-flex;
   align-items: center;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--r-pill);
   background: var(--sunk);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: border-color 0.14s var(--ease), background-color 0.14s var(--ease);
 }
 
 .cat-chip:hover {
   border-color: var(--rule-2);
+  background: var(--surface);
 }
 
 .cat-chip.active {
   border-color: var(--line);
-  box-shadow: 0 0 0 1px var(--line);
+  background: var(--line-tint);
+  color: var(--line);
+  font-weight: 600;
 }
 
 .cat-chip.arch {
@@ -213,13 +224,13 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px 18px;
   border-top: 1px solid var(--rule);
-  background: var(--sunk);
+  background: var(--ground);
 }
 
 .cat-edit {
-  padding-left: 52px;
+  padding-left: 40px;
 }
 
 .inline-bar {
@@ -235,7 +246,7 @@
 }
 
 .inline-bar.danger-bar {
-  padding: 10px 14px;
+  padding: 12px 18px;
   border-top: 1px solid var(--rule);
   background: var(--over-tint);
 }
@@ -245,14 +256,14 @@
   min-width: 160px;
   color: var(--over);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-/* Color swatches (UI-SPEC §8.2) */
+/* Color swatches */
 .swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .swatch {
@@ -261,7 +272,7 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: 50%;
   cursor: pointer;
 }
 
@@ -273,10 +284,11 @@
 .add-row {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
-  padding: 14px;
+  padding: 16px 18px;
   border-top: 1px solid var(--rule);
+  background: var(--surface);
 }
 
 .add-row.with-swatches {
@@ -312,7 +324,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px 18px;
 }
 
 .sub-row + .sub-row {
@@ -339,7 +351,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .sub-row-meta {
@@ -357,13 +370,13 @@
 .sub-tag {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
+  padding: 2px 8px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: var(--r-pill);
   background: var(--sunk);
   color: var(--ink-2);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .sub-amt {
@@ -377,7 +390,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px;
+  padding: 16px 18px;
   border-top: 1px solid var(--rule);
 }
 
@@ -405,10 +418,11 @@
   gap: 4px;
   color: var(--ink-2);
   font-size: 12px;
+  font-weight: 500;
 }
 
 .field-stack .field {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 /* Member rows nested inside a ledger group */
@@ -420,7 +434,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
-  padding: 10px 14px 12px;
+  padding: 12px 18px 14px;
   border-top: 1px solid var(--rule);
-  background: var(--sunk);
+  background: var(--ground);
 }

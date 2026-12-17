@@ -2,13 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/useAuth';
+import { useTheme } from '../lib/theme';
 import { Icon } from '../components/Icon';
 
 export const Login: React.FC = () => {
   const { session, loading, isUnauthorized } = useAuth();
+  const { preference, setPreference, systemTheme } = useTheme();
   const navigate = useNavigate();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
+
+  const effectiveTheme = preference === 'auto' ? systemTheme : preference;
+  const toggleTheme = () => {
+    setPreference(effectiveTheme === 'dark' ? 'light' : 'dark');
+  };
 
   useEffect(() => {
     if (!loading && session) {
@@ -96,13 +103,34 @@ export const Login: React.FC = () => {
 
   return (
     <main className="login">
+      <div className="login-top">
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={toggleTheme}
+          aria-label={effectiveTheme === 'dark' ? '切換為淺色外觀' : '切換為深色外觀'}
+          title={effectiveTheme === 'dark' ? '切換為淺色外觀' : '切換為深色外觀'}
+        >
+          <Icon name={effectiveTheme === 'dark' ? 'sun' : 'moon'} size={18} />
+        </button>
+      </div>
+
       <div className="login-card">
-        <div className="login-lines" aria-hidden="true">
-          <span className="login-line-personal" />
-          <span className="login-line-family" />
+        <div className="login-pills" aria-hidden="true">
+          <span className="login-pill login-pill-personal">
+            <span className="login-dot" />
+            個人帳本
+          </span>
+          <span className="login-pill login-pill-family">
+            <span className="login-dot" />
+            家庭共用
+          </span>
         </div>
-        <h1>個人記帳</h1>
+
+        <h1 className="login-title">個人記帳</h1>
         <p className="login-tagline">家裡的收支，一人一本，也能一起記。</p>
+
+        <div className="login-divider" aria-hidden="true" />
 
         <button
           type="button"
@@ -110,7 +138,7 @@ export const Login: React.FC = () => {
           onClick={handleGoogleSignIn}
           disabled={loading || isSigningIn}
         >
-          <Icon name="key" />
+          <Icon name="key" size={18} />
           <span>{isSigningIn ? '連線中...' : '使用 Google 帳號登入'}</span>
         </button>
 
