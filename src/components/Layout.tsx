@@ -9,7 +9,7 @@ import type { LedgerOutletContext } from './ledgerContext';
 
 const ACTIVE_LEDGER_STORAGE_KEY = 'active-ledger-id';
 
-const LoadingFallback: React.FC = () => <div className="sheet-empty">載入中...</div>;
+const LoadingFallback: React.FC = () => <div className="empty-box">載入中...</div>;
 
 interface NavItemDef {
   to: string;

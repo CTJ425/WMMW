@@ -16,8 +16,8 @@ const Login = lazy(() => import('./pages/Login'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const LoadingFallback: React.FC = () => (
-  <div className="phone-container">
-    <div className="sheet-empty">載入中...</div>
+  <div className="page">
+    <div className="empty-box">載入中...</div>
   </div>
 );
 

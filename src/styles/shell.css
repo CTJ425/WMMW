@@ -205,7 +205,7 @@
 }
 
 .menu :focus-visible {
-  outline-color: var(--accent);
+  outline-color: var(--line);
 }
 
 /* ---------- Desktop: rail + rail band ---------- */

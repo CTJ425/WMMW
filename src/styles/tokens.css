@@ -63,10 +63,7 @@
   --r: 6px;
   --ease: cubic-bezier(.16, 1, .3, 1);
 
-  /* Transitional only: no UI-SPEC token (kept for old pages, see aliases below) */
-  --warn: #B45309;
-
-  accent-color: var(--accent);
+  accent-color: var(--line);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -112,8 +109,6 @@
   --g6: #9DBB4A;
   --g7: #36B5C2;
   --g8: #C99257;
-
-  --warn: #F59E0B;
 }
 
 /* ---------- Layer 2: dark (follow system) — keep identical to the block above ---------- */
@@ -156,8 +151,6 @@
     --g6: #9DBB4A;
     --g7: #36B5C2;
     --g8: #C99257;
-
-    --warn: #F59E0B;
   }
 }
 
@@ -166,32 +159,4 @@
   --line: var(--family);
   --line-ink: var(--family-ink);
   --line-tint: var(--family-tint);
-}
-
-/* ---------- Transitional aliases for pages not yet redesigned ----------
- * Delete at the end of P5. New code must not use these names.
- * --accent stays the personal blue: old CSS uses it as text colour in 18 places,
- * and the amber shared line would fail contrast as text on white.
- */
-:root {
-  --accent: var(--personal);
-  --accent-hover: color-mix(in srgb, var(--personal) 85%, #000);
-  --on-accent: var(--personal-ink);
-  --on-income: var(--income-ink);
-  --ledger-personal: var(--personal);
-  --ledger-personal-shell: var(--personal);
-  --ledger-shared: var(--family);
-  --ledger-shared-shell: var(--family);
-  --shell-hover: var(--shell-2);
-  --shell-active: var(--shell-2);
-  --shell-border: var(--shell-2);
-  --shell-ink-2: var(--shell-muted);
-  --surface-sub: var(--sunk);
-  --rule-strong: var(--rule-2);
-  --selection-bg: var(--line);
-  --scrollbar-thumb: var(--rule-2);
-  --scrollbar-track: transparent;
-  --radius-chip: 4px;
-  --radius-control: var(--r);
-  --radius-sheet: var(--r);
 }
