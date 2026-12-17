@@ -56,7 +56,7 @@ async function openTopbarMenu(name = '個人帳本') {
 const DESTINATIONS = [
   ['記帳', '/'],
   ['明細', '/transactions'],
-  ['本月', '/month'],
+  ['統計', '/month'],
   ['設定', '/settings'],
 ];
 

@@ -68,7 +68,7 @@ describe('BudgetPanel', () => {
     expect(panel.getByText('還有 2 天')).toBeInTheDocument();
     expect(panel.getByText('15,400')).toBeInTheDocument();
     expect(panel.getByRole('img', { name: '已用 23%，今天的進度線在 93%' })).toBeInTheDocument();
-    expect(panel.getByText('今天進度 93%（照進度應用 18,667）')).toBeInTheDocument();
+    expect(panel.getByText('平均每天還能花 5,133（今天進度 93%）')).toBeInTheDocument();
   });
 
   it('lists every budget by usage, overspent first (B2)', () => {

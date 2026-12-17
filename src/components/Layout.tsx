@@ -22,7 +22,7 @@ interface NavItemDef {
 const NAV_ITEMS: NavItemDef[] = [
   { to: '/', label: '記帳', icon: 'pen', end: true },
   { to: '/transactions', label: '明細', icon: 'list' },
-  { to: '/month', label: '本月', icon: 'month' },
+  { to: '/month', label: '統計', icon: 'month' },
   { to: '/settings', label: '設定', icon: 'gear' },
 ];
 

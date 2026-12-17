@@ -83,5 +83,5 @@ typography:
 - **Login (`/login`)**: Centered precision card with brand emblem, personal/family status badges, high-contrast sign-in CTA, and top-right theme toggle.
 - **Entry (`/`)**: Single-screen mobile layout + sticky desktop card with 4-column category grid, tactile keypad, and primary save button.
 - **Transactions (`/transactions`)**: 3-column summary panel, search/category filters, vertical timeline with daily cards, and modal edit sheet.
-- **Month (`/month`)**: Sure-inspired **Cash Flow KPI Strip** (收入 / 支出 / 淨結餘 + 儲蓄率 %), unified BudgetPanel with pace marker, stacked group distribution, and SVG trend chart.
+- **Analytics (`/month` — 「統計」)**: Single-source-of-truth `日｜週｜月｜年` switcher driving unified KPI strip (`支出 / 收入 / 結餘 + 儲蓄率 %`), conditional monthly `BudgetPanel` (with daily safe-to-spend allowance), adaptive time visualization (7×5 precision Calendar Heatmap for Month; interactive Bar Chart for Day / Week / Year), and interactive Donut Ring with inline subcategory drill-down and jump-to-transactions link.
 - **Settings (`/settings*`)**: Grouped panels for Categories, Budgets, Recurring, Ledgers, Whitelist, CSV export, Appearance, and Sign Out.

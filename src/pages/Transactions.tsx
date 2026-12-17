@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Icon } from '../components/Icon';
 import { useLedger } from '../components/ledgerContext';
@@ -19,8 +20,9 @@ const EMPTY_TEXT = '這個條件下沒有交易。試著清除篩選或換個月
 export const Transactions: React.FC = () => {
   const { ledgers, currentLedger } = useLedger();
   const today = toLocalDateStr(new Date());
+  const [searchParams, setSearchParams] = useSearchParams();
   const { year, month, shift } = useMonthCursor();
-  const [groupFilter, setGroupFilter] = useState('');
+  const [groupFilter, setGroupFilter] = useState(() => searchParams.get('group') ?? '');
   const [query, setQuery] = useState('');
   const [editingTx, setEditingTx] = useState<TransactionWithDetails | null>(null);
 
@@ -92,7 +94,15 @@ export const Transactions: React.FC = () => {
       <search className="filters">
         <label className="field">
           <span className="vh">分類篩選</span>
-          <select value={activeGroup} onChange={(e) => setGroupFilter(e.target.value)}>
+          <select
+            value={activeGroup}
+            onChange={(e) => {
+              const next = e.target.value;
+              setGroupFilter(next);
+              if (next) setSearchParams({ group: next }, { replace: true });
+              else setSearchParams({}, { replace: true });
+            }}
+          >
             <option value="">全部分類</option>
             {groups.map(([id, name]) => (
               <option key={id} value={id}>

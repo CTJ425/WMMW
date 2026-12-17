@@ -100,6 +100,8 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     const usedPct = Math.min(100, (spent / amount) * 100);
     const usedLabel = `已用 ${Math.round((spent / amount) * 100)}%`;
     const pacePct = isCurrent ? (now.getDate() / daysInMonth) * 100 : null;
+    const remainingDays = isCurrent ? Math.max(1, daysInMonth - now.getDate() + 1) : 0;
+    const dailyAllowance = !over && remainingDays > 0 ? Math.floor((amount - spent) / remainingDays) : null;
     return (
       <div className="big-remain">
         <div className={`v num${over ? ' over' : ''}`}>
@@ -124,7 +126,9 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
           <span>{usedLabel}</span>
           {pacePct !== null && (
             <span>
-              今天進度 {Math.round(pacePct)}%（照進度應用 {formatAmount(Math.round((amount * pacePct) / 100))}）
+              {dailyAllowance !== null
+                ? `平均每天還能花 ${formatAmount(dailyAllowance)}（今天進度 ${Math.round(pacePct)}%）`
+                : `今天進度 ${Math.round(pacePct)}%（照進度應用 ${formatAmount(Math.round((amount * pacePct) / 100))}）`}
             </span>
           )}
         </div>
