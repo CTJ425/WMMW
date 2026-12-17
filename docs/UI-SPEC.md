@@ -382,7 +382,7 @@
 | 帳本與成員 | 帳本管理 | 建立共用帳本、邀請成員 | N 本 | `/settings/ledgers` |
 | | 白名單 | 可登入的 Google 帳號（管理員） | 已用 / 5 | `/settings/whitelist`（只有管理員看得到） |
 | 其他 | 匯出 CSV | 下載目前帳本的交易 | — | 直接下載 |
-| | 外觀 | — | 自動／淺色／深色 | 開啟選擇（沿用 theme.ts） |
+| | 外觀 | — | 自動／淺色／深色 | 點擊展開 inline 分段控制（沿用 `theme.ts`） |
 | | 登出 | 目前登入的 email | — | 登出後回 `/login` |
 
 ### 8.2 分類管理（`/settings/categories`）
@@ -546,7 +546,7 @@
 | `TransactionSheet` | `src/components/TransactionDialog.tsx` | 改成底部面板與對話框（P3 完成，舊檔已刪除） |
 | `Toast` | 新增 | 記帳後的提示與「復原」 |
 | `Icon` | 新增 | 集中管理 SVG 圖示 |
-| 移除 | `src/components/Slip.tsx` | 舊「發票」元件 |
+| 移除 | `src/components/Slip.tsx` | 舊「發票」元件（P5 已刪除） |
 
 ### 12.3 樣式檔
 - `src/styles/tokens.css` 依第 2 節整份重寫。
