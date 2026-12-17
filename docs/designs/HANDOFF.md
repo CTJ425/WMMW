@@ -7,7 +7,7 @@
 - 分支 `redesign/metro`，**尚未 push，也沒有開 PR**。
 - P1（外殼、token、登入、PWA）、P2（記帳頁、數字鍵盤）、P3（明細頁、編輯面板）、P4（本月頁）、P5（設定與管理頁面、清除舊樣式）程式完成，本機驗證通過。
 - 最後一次檢查：lint、typecheck、21 個測試檔共 126 個測試、build 全部通過。初始 JS 164.6 KB gzip，上限 200 KB；CSS 25.2 KB（5.8 KB gzip）。
-- 尚未完成：R1、P6–P7，P4 的「與 SQL 一致」比對，以及 P1–P3 中需要實機或真實登入的驗證。
+- 尚未完成：R1 實跑驗證（測試檔與 CI 已就緒，本機無 Docker 需由 CI 或開啟 Docker 後執行）、P6–P7，P4 的「與 SQL 一致」比對，以及 P1–P3 中需要實機或真實登入的驗證。
 
 ## 從哪裡開始
 
@@ -65,13 +65,18 @@
 - `MonthBar` 加 `allowFuture`；新的 `Budgets.tsx`、`RecurringSettings.tsx`、`LedgersSettings.tsx`、`WhitelistSettings.tsx`、`NotFound.tsx`。
 - 刪除 `src/components/Slip.tsx`、`tokens.css` 過渡別名與 `--warn`、`style.css` 1,000+ 行舊樣式。
 
+### R1（pgTAP RLS 測試）
+- 新增 `supabase/config.toml`、`supabase/tests/rls.test.sql`（20 個斷言涵蓋白名單上限與攔截、管理員權限、個人與共用帳本隔離、`fetchLedgers` 依賴的 `ledger_members` 隔離、`created_by` 防偽造、RPC 成員檢查、`anon` 隔離）。
+- `.github/workflows/ci.yml` 新增 `rls` job（`supabase start` + `supabase test db`）。本機環境無啟動 Docker，待 push 開 PR 由 CI 實跑驗證。
+
 ## 未完成
 
 ### 下一個階段
 
 | 項目 | 內容 | 備註 |
 |---|---|---|
-| R1 | RLS 測試 | 目前不存在。`fetchLedgers` 的成員數依賴 RLS 只回傳自己帳本的成員列；必須在 P6 之前完成 |
+| R1 驗證 | Push 分支或啟動本機 Docker 執行 `supabase start && supabase test db` | 確認 20 個 pgTAP RLS 斷言全數通過 |
+| P6 | 自架 Supabase、Cloudflare Tunnel、OAuth、備份還原演練 | 完成後刪除 `docs/SPEC.md` 第 7 節的 Cloud 網址與金鑰 |
 
 ### 之後的階段（UI-SPEC 12.1d）
 - P6：自架 Supabase、Cloudflare Tunnel、OAuth、備份還原演練；完成後刪除 `docs/SPEC.md` 第 7 節的 Cloud 網址與金鑰。
