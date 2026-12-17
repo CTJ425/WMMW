@@ -406,7 +406,8 @@ svg.i {
 @media (prefers-reduced-motion: reduce) {
   .tx.new,
   .track .fill,
-  .route::before {
+  .route::before,
+  .btn.primary {
     animation: none;
     transition: none;
   }

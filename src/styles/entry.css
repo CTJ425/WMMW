@@ -147,15 +147,16 @@
   text-overflow: ellipsis;
 }
 
+/* Light: white on dark group colours. Dark: #0B0D10 (--income-ink) on bright group colours (WCAG AA >= 5.5:1). */
 .cat[aria-pressed="true"] {
   background: var(--c);
   border-color: var(--c);
-  color: #FFFFFF;
+  color: var(--income-ink);
   font-weight: 700;
 }
 
 .cat[aria-pressed="true"] .chip {
-  background: #FFFFFF;
+  background: var(--income-ink);
 }
 
 .cat-empty {
@@ -247,6 +248,9 @@
 
 .save-wrap .form-error {
   margin: 0 0 8px;
+  color: var(--over);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .save {
@@ -293,5 +297,11 @@
   .overview {
     display: block;
     min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remain-row {
+    transition: none;
   }
 }
