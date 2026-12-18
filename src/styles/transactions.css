@@ -1,4 +1,4 @@
-/* Page frame and 明細 — Strata telemetry summary cards + timeline. */
+/* Page frame and 明細 — statement totals over the transaction ledger. */
 
 .page {
   max-width: 780px;
@@ -47,15 +47,20 @@ h1.title {
   letter-spacing: -0.01em;
 }
 
-/* 3-metric KPI bar (Strata telemetry style) */
+/* Month totals: three figures split by hairlines, closed by a double rule. */
 .totals {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 14px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 8px 0 20px;
+  border-bottom: 3px double var(--ink);
 }
 
 .totals div {
-  padding: 14px 16px;
+  padding: 8px 16px 14px;
+}
+
+.totals div:first-child {
+  padding-left: 0;
 }
 
 .totals div + div {
@@ -67,7 +72,7 @@ h1.title {
   margin-bottom: 4px;
   color: var(--ink-3);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .totals b {
