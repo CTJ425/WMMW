@@ -1,4 +1,4 @@
-/* App shell — Industrial Precision top control bar with account logout & theme toggle. */
+/* App shell — statement page: app bar with a hairline, text navigation with a 2px accent underline. */
 
 .app {
   display: grid;
@@ -35,7 +35,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
   letter-spacing: 0.01em;
   color: var(--ink);
@@ -45,7 +45,7 @@
 .brand-mark {
   display: block;
   flex: none;
-  border-radius: 5px;
+  border-radius: var(--r);
 }
 
 /* Segmented switch bay (visible on desktop) */
@@ -118,12 +118,20 @@
 }
 
 .ledger-btn .sw {
+  display: none;
+}
+
+/* Shared ledgers are told apart by a printed tag, not a colour. */
+.ledger-tag {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--line);
-  transition: background-color 0.2s var(--ease);
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
 }
 
 .ledger-btn svg.i {
@@ -176,7 +184,7 @@
   background: var(--ink);
   color: var(--surface);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .account-handle {
@@ -337,8 +345,13 @@
   transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
 }
 
+.tab {
+  border-top: 2px solid transparent;
+  border-radius: 0;
+}
+
 .tab[aria-current="page"] {
-  background: var(--line-tint);
+  border-top-color: var(--line);
   color: var(--line);
   font-weight: 700;
 }
@@ -350,12 +363,23 @@
   }
 
   .topbar {
-    min-height: 58px;
+    align-items: stretch;
+    min-height: 56px;
     padding: 0 24px;
   }
 
   .topbar-left {
-    gap: 20px;
+    align-items: stretch;
+    gap: 32px;
+  }
+
+  .topbar-left > *,
+  .topbar-right > * {
+    align-self: center;
+  }
+
+  .topbar-left > .topbar-nav {
+    align-self: stretch;
   }
 
   .topbar-right {
@@ -368,23 +392,19 @@
 
   .topbar-nav {
     display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    background: var(--shell-2);
-    border: 1px solid var(--rule);
-    border-radius: var(--r);
+    align-self: stretch;
+    align-items: stretch;
+    gap: 24px;
   }
 
   .topbar-link {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 32px;
-    padding: 0 13px;
-    border-radius: var(--r-sm);
+    padding: 0;
+    border-bottom: 2px solid transparent;
     color: var(--shell-muted);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     transition: background-color 0.14s var(--ease), color 0.14s var(--ease), box-shadow 0.14s var(--ease);
@@ -395,14 +415,14 @@
   }
 
   .topbar-link[aria-current="page"] {
-    background: var(--surface);
+    border-bottom-color: var(--line);
     color: var(--ink);
     font-weight: 700;
-    box-shadow: var(--pill-shadow);
   }
 
-  .topbar-link[aria-current="page"] svg.i {
-    color: var(--line);
+  /* Labels are enough on desktop; icons appear only in the bottom bar. */
+  .topbar-link svg.i {
+    display: none;
   }
 
   .account-handle {
@@ -476,11 +496,7 @@
 }
 
 .toast .sw {
-  width: 6px;
-  height: 20px;
-  flex: none;
-  border-radius: 2px;
-  background: var(--line);
+  display: none;
 }
 
 .toast-text {

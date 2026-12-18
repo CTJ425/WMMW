@@ -76,7 +76,7 @@ export const Transactions: React.FC = () => {
         <MonthBar year={year} month={month} onShift={shift} />
       </div>
 
-      <div className="panel totals num" role="group" aria-label="月份合計">
+      <div className="totals num" role="group" aria-label="月份合計">
         <div>
           <small>支出</small>
           <b>{money(totals.expense)}</b>

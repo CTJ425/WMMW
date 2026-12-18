@@ -103,7 +103,7 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
     const remainingDays = isCurrent ? Math.max(1, daysInMonth - now.getDate() + 1) : 0;
     const dailyAllowance = !over && remainingDays > 0 ? Math.floor((amount - spent) / remainingDays) : null;
     return (
-      <div className="big-remain">
+      <div className={`big-remain${compact ? '' : ' is-figure'}`}>
         <div className={`v num${over ? ' over' : ''}`}>
           {over ? `超支 ${formatAmount(spent - amount)}` : formatAmount(amount - spent)}
           <small>
@@ -157,19 +157,49 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
       ) : (
         <>
           {total && renderTotal(total.amount)}
+          {!compact && lines.length > 0 && (
+            <div className="brow-cols" aria-hidden="true">
+              <span>分類</span>
+              <span>已用</span>
+              <span>預算</span>
+              <span>剩餘</span>
+            </div>
+          )}
           {lines.map((line) => {
             const over = line.used > line.limit;
+            const left = line.limit - line.used;
             return (
-              <div key={line.id} className={`brow${over ? ' is-over' : ''}`} data-testid="budget-row">
+              <div
+                key={line.id}
+                className={`brow${over ? ' is-over' : ''}${compact ? '' : ' brow-ledger'}`}
+                data-testid="budget-row"
+              >
                 <div className="brow-top">
                   <span className="nm">
                     <span className="chip" style={{ background: line.color }} aria-hidden="true" />
                     {line.name}
                     {over && <span className="tag-over">超支 {formatAmount(line.used - line.limit)}</span>}
                   </span>
-                  <span className="v num">
-                    {formatAmount(line.used)} / {formatAmount(line.limit)}
-                  </span>
+                  {compact ? (
+                    <span className="v num">
+                      {formatAmount(line.used)} / {formatAmount(line.limit)}
+                    </span>
+                  ) : (
+                    <>
+                      <span className="v num">
+                        <span className="vh">已用 </span>
+                        {formatAmount(line.used)}
+                      </span>
+                      <span className="v num">
+                        <span className="vh">預算 </span>
+                        {formatAmount(line.limit)}
+                      </span>
+                      <span className={`v num${over ? ' over' : ''}`}>
+                        <span className="vh">剩餘 </span>
+                        {over ? `−${formatAmount(-left)}` : formatAmount(left)}
+                      </span>
+                    </>
+                  )}
                 </div>
                 <div className="track bullet bullet-sm">
                   <div className="bullet-zone-warn" aria-hidden="true" />
@@ -177,6 +207,9 @@ export const BudgetPanel: React.FC<BudgetPanelProps> = ({
                     className={`fill${over ? ' is-over' : ''}`}
                     style={{ width: `${Math.min(100, (line.used / line.limit) * 100)}%` }}
                   />
+                  {isCurrent && !compact && (
+                    <div className="pace" style={{ left: `${(now.getDate() / daysInMonth) * 100}%` }} />
+                  )}
                 </div>
               </div>
             );

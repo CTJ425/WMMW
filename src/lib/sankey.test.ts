@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { balanceFlows, foldTail, layoutSankey, spreadLabels } from './sankey';
+
+const sum = (xs: { amount: number }[]) => xs.reduce((s, x) => s + x.amount, 0);
+
+describe('balanceFlows', () => {
+  it('adds 結餘 on the right when income exceeds spending', () => {
+    const { sources, targets } = balanceFlows(
+      [{ id: 'pay', name: '薪資', amount: 50000 }],
+      [{ id: 'food', name: '餐食', amount: 400 }, { id: 'move', name: '交通', amount: 900 }],
+    );
+    expect(targets.at(-1)).toMatchObject({ name: '結餘', amount: 48700, tone: 'keep' });
+    expect(sum(sources)).toBe(sum(targets));
+  });
+
+  it('adds 動用存款 on the left when spending exceeds income', () => {
+    const { sources, targets } = balanceFlows(
+      [{ id: 'pay', name: '薪資', amount: 1000 }],
+      [{ id: 'trip', name: '旅遊', amount: 2500 }],
+    );
+    expect(sources.at(-1)).toMatchObject({ name: '動用存款', amount: 1500, tone: 'draw' });
+    expect(targets.map((t) => t.name)).toEqual(['旅遊']);
+    expect(sum(sources)).toBe(sum(targets));
+  });
+
+  it('drops zero items', () => {
+    const { sources } = balanceFlows([{ id: 'a', name: 'A', amount: 0 }], [{ id: 'b', name: 'B', amount: 10 }]);
+    expect(sources.map((s) => s.name)).toEqual(['動用存款']);
+  });
+});
+
+describe('foldTail', () => {
+  it('folds everything past the limit into 其他 and keeps the total', () => {
+    const items = [5, 4, 3, 2, 1].map((n) => ({ id: `g${n}`, name: `G${n}`, amount: n }));
+    const folded = foldTail(items, 3);
+    expect(folded.map((i) => i.name)).toEqual(['G5', 'G4', '其他']);
+    expect(sum(folded)).toBe(15);
+  });
+});
+
+describe('layoutSankey', () => {
+  const sides = balanceFlows(
+    [{ id: 'pay', name: '薪資', amount: 600 }, { id: 'bonus', name: '獎金', amount: 400 }],
+    [{ id: 'food', name: '餐食', amount: 700 }],
+  );
+  const layout = layoutSankey(sides, { width: 400, height: 200, nodeW: 10, padLeft: 60, padRight: 80, gap: 8 })!;
+
+  it('gives both columns and the middle node the same total height', () => {
+    const height = (ns: { h: number }[]) => ns.reduce((s, n) => s + n.h, 0);
+    expect(height(layout.left)).toBeCloseTo(layout.mid.h);
+    expect(height(layout.right)).toBeCloseTo(layout.mid.h);
+    expect(layout.left[0].h / layout.left[1].h).toBeCloseTo(1.5);
+  });
+
+  it('stays inside the box and draws one ribbon per node', () => {
+    for (const n of [...layout.left, ...layout.right]) {
+      expect(n.y).toBeGreaterThanOrEqual(0);
+      expect(n.y + n.h).toBeLessThanOrEqual(200 + 1e-9);
+    }
+    expect(layout.xRight + 10).toBe(400 - 80);
+    expect(layout.links).toHaveLength(4);
+  });
+
+  it('returns null when there is nothing to draw', () => {
+    expect(layoutSankey({ sources: [], targets: [] }, { width: 400, height: 200, nodeW: 10, padLeft: 0, padRight: 0, gap: 8 })).toBeNull();
+  });
+});
+
+describe('spreadLabels', () => {
+  it('pushes crowded labels apart and keeps them inside the box', () => {
+    const nodes = [0, 2, 4].map((y) => ({ id: String(y), name: '', amount: 1, tone: 'plain' as const, y, h: 2 }));
+    const ys = spreadLabels(nodes, 30, 100);
+    expect(ys[1] - ys[0]).toBeGreaterThanOrEqual(30);
+    expect(ys[2] - ys[1]).toBeGreaterThanOrEqual(30);
+    expect(ys[2]).toBeLessThanOrEqual(85);
+  });
+});

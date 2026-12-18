@@ -25,7 +25,8 @@ html, body {
   min-height: 100%;
   background-color: var(--ground);
   color: var(--ink);
-  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums lining-nums;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -123,5 +124,17 @@ button:disabled {
   .offline-banner {
     max-width: 1200px;
     margin: 16px auto 0;
+  }
+}
+
+/* iOS Safari zooms in on any text field set below 16px when it gains focus,
+ * and a home-screen PWA (standalone) never zooms back out after the keyboard
+ * closes. Keep every field at 16px on touch screens; do not lock zoom with
+ * maximum-scale instead, which would block pinch-zoom for everyone. */
+@media (pointer: coarse), (max-width: 1023px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }

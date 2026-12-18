@@ -1,87 +1,171 @@
 ---
 name: 個人記帳
-description: A family bookkeeping app built on an Industrial Precision instrument system — anodized aluminum ground, sharp hairline steel rules, chamfered controls, Lucide icons, and tabular financial readouts.
+description: A family bookkeeping app laid out as this month's page of a bank statement — white paper, near-black ink, printed ruling, one blue accent.
 colors:
-  shell: "#F8F9FB"
-  shell-2: "#E6E9EF"
-  shell-ink: "#111418"
-  shell-muted: "#525B69"
-  ground: "#EAECEF"
-  surface: "#FFFFFF"
-  sunk: "#F1F3F6"
-  ink: "#111418"
-  ink-2: "#3F4754"
-  ink-3: "#616B7A"
-  rule: "#D1D7E0"
-  rule-2: "#B0B9C6"
-  over: "#DC2626"
-  over-tint: "#FEF2F2"
-  income: "#059669"
-  income-tint: "#ECFDF5"
-  income-ink: "#FFFFFF"
-  personal: "#0284C7"
-  personal-ink: "#FFFFFF"
-  personal-tint: "#E0F2FE"
-  family: "#EA580C"
-  family-ink: "#FFFFFF"
-  family-tint: "#FFEDD5"
-  g1: "#0284C7"
-  g2: "#EA580C"
-  g3: "#059669"
-  g4: "#7C3AED"
-  g5: "#DB2777"
-  g6: "#65A30D"
-  g7: "#0891B2"
-  g8: "#B45309"
+  paper: "#ffffff"
+  band: "#eff3f7"
+  band-strong: "#e3e9f0"
+  ink: "#16191d"
+  ink-2: "#444d58"
+  ink-3: "#636c78"
+  rule: "#d3dae3"
+  rule-2: "#8a94a1"
+  accent: "#2c5785"
+  accent-deep: "#234769"
+  accent-tint: "#e6edf5"
+  over: "#b3261e"
+  over-tint: "#fbedec"
+  warn: "#8a6100"
+  g1: "#2c5785"
+  g2: "#a07400"
+  g3: "#6b4fa0"
+  g4: "#b0487a"
+  g5: "#3b7a8c"
+  g6: "#7a6650"
+  g7: "#5a6b85"
+  g8: "#8c5a3c"
+  night-paper: "#11151a"
+  night-band: "#1a2129"
+  night-ink: "#e7ebf0"
+  night-rule: "#29323d"
+  night-accent: "#8db3e2"
+  night-over: "#ff8a80"
 typography:
-  amount:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "38px"
-    fontWeight: 800
+  hero-figure:
+    fontFamily: "Public Sans, PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 700
     lineHeight: 1.1
-    fontFeature: "tnum"
-  big-remain:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "36px"
-    fontWeight: 800
-    lineHeight: 1.1
-    fontFeature: "tnum"
-  page-title:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "22px"
-    fontWeight: 800
     letterSpacing: "-0.02em"
-  wordmark:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
-    fontSize: "17px"
-    fontWeight: 800
-    letterSpacing: "0.01em"
+    fontFeature: "tnum, lnum"
+  figure:
+    fontFamily: "Public Sans, PingFang TC, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    fontFeature: "tnum, lnum"
+  page-title:
+    fontFamily: "Public Sans, PingFang TC, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+  section-title:
+    fontFamily: "Public Sans, PingFang TC, sans-serif"
+    fontSize: "15px"
+    fontWeight: 700
   body:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
+    fontFamily: "Public Sans, PingFang TC, sans-serif"
     fontSize: "14px"
     fontWeight: 400
     lineHeight: 1.5
-  meta:
-    fontFamily: "PingFang TC, Noto Sans TC, Microsoft JhengHei, system-ui, sans-serif"
+    fontFeature: "tnum, lnum"
+  label:
+    fontFamily: "Public Sans, PingFang TC, sans-serif"
     fontSize: "12px"
-    fontWeight: 600
-    lineHeight: 1.3
+    fontWeight: 500
+rounded:
+  none: "0px"
+  control: "2px"
+spacing:
+  sp-02: "4px"
+  sp-03: "8px"
+  sp-04: "12px"
+  sp-05: "16px"
+  sp-06: "24px"
+  sp-07: "32px"
+  sp-09: "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.control}"
+    height: "40px"
+  button-primary-hover:
+    backgroundColor: "{colors.accent-deep}"
+  button-secondary:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "40px"
+  field:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "40px"
+  tag:
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.control}"
+    height: "20px"
+  panel:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.none}"
 ---
 
-# 個人記帳 — Design System (Industrial Precision)
+# Design System: 個人記帳
 
-## 1. Visual Direction
-- **Concept**: Industrial Precision instrument panels (Braun / Teenage Engineering inspired) paired with Sure-inspired financial telemetry — anodized aluminum ground (`#EAECEF` light / `#0D0F12` dark), matte steel panels (`#FFFFFF` / `#161A20`), crisp `1px` structural borders, tight chamfered corners (`4px–8px`), mechanical contact elevation, and Lucide linear icons.
-- **Ledger Identity**: Personal ledger uses Industrial Steel Blue (`#0284C7` / `#38BDF8` dark); shared family ledger uses Signal Orange (`#EA580C` / `#FB923C` dark).
-- **Brand Mark (`public/icon.svg` & `public/icons/google-oauth-logo-512.png`)**: Machined dark-steel chamfered chassis with corner calibration ticks, dual ledger status bars (steel blue + signal orange), geometric "W" balance mark, and emerald baseline scale.
+## Overview
 
-## 2. Layout & Controls (`src/styles/shell.css`)
-- **Desktop (≥ 1024px)**: Top console bar (`58px`) with brand mark + wordmark and recessed segmented switch bay (`記帳 / 明細 / 本月 / 設定`) on the left; ledger selector, quick theme toggle (sun/moon), **Account Menu (avatar/initial + Google email + 1-click logout)**, and SemVer badge (`v0.2.0`) on the right.
-- **Mobile (< 1024px)**: Compact topbar with brand mark, ledger switcher, theme toggle, and account menu; bottom 4-tab bar.
+**North star: this month's page of a bank statement.** Chosen 2026-12-18 to replace Industrial Precision, following the system of the owner's other app 股票小幫手 (stock-pnl-web) with the changes below for bookkeeping. White paper, near-black ink, blue-gray ruling and one blue accent. Totals close with a double rule; each figure states what it includes right beside itself. The dark theme is the same statement at night: blue-black paper and pale ink.
 
-## 3. Core Surfaces
-- **Login (`/login`)**: Centered precision card with brand emblem, personal/family status badges, high-contrast sign-in CTA, and top-right theme toggle.
-- **Entry (`/`)**: Single-screen mobile layout + sticky desktop card with 4-column category grid, tactile keypad, and primary save button.
-- **Transactions (`/transactions`)**: 3-column summary panel, search/category filters, vertical timeline with daily cards, and modal edit sheet.
-- **Analytics (`/month` — 「統計」)**: Single-source-of-truth `日｜週｜月｜年` switcher driving unified KPI strip (`支出 / 收入 / 結餘 + 儲蓄率 %`), conditional monthly `BudgetPanel` with **Industrial Bullet Chart** tracks (0–75% safe / 75–100% caution bands + pace marker + daily safe-to-spend allowance), adaptive time visualization (7×5 precision Calendar Heatmap for Month; interactive Bar Chart for Day / Week / Year), interactive Donut Ring with inline subcategory drill-down, and **Cashflow Waterfall Chart** (Month & Year views).
-- **Settings (`/settings*`)**: Grouped panels for Categories, Budgets, Recurring, Ledgers, Whitelist, CSV export, Appearance, and Sign Out.
+Tokens live in `src/styles/tokens.css`. Variable names from the old system are kept and re-pointed (`--surface`, `--sunk`, `--line`, `--income`, `--over`), so older selectors take the new values.
+
+**Key characteristics:**
+- One figure per cell; extra figures go one disclosure below (`details.chart-more`).
+- Qualifiers sit beside the figure they qualify (儲蓄率 under 結餘, 「還有 N 天」 beside the budget).
+- Amounts carry their sign (+ / −); colour does not encode income or expense.
+- Tabular lining figures everywhere (`font-variant-numeric` on `body`).
+
+## Colors
+
+- **Accent** `#2c5785` (night `#8db3e2`): primary button, links, focus, the selected navigation underline, the budget pace marker, and money kept (結餘) in the Sankey. Nothing decorative.
+- **Paper / band / band-strong**: page and panels; band for hover, segmented-control trough and the 0–75% bullet range; band-strong for the 75–100% range.
+- **Ink / ink-2 / ink-3**: figures and headings / names / labels and notes. Ink also draws the rule under column heads, the double rule under totals, and expense bars.
+- **Rule / rule-2**: hairlines / stronger rules, income bars, waterfall steps.
+- **Over** `#b3261e` (night `#ff8a80`): overspend and deficit only — 超支 tags, the over-budget Sankey ribbon, deficit months in the waterfall, destructive actions.
+- **g1–g8**: small square category markers only, never fills of large areas. No red or green among them.
+
+**Decided 2026-12-18 (differs from 股票小幫手):**
+- **No market red/green.** Bookkeeping has no 漲跌. `--income` is ink; the old income green and its tint are gone.
+- **No ledger colours.** The personal/shared blue-orange pair is removed (`--personal`, `--family` alias the accent). The ledger is told apart by its printed name in the app bar, a 「共用」 tag on shared ledgers, and the save button 「記入 {帳本}」 (PRODUCT.md principle 3).
+
+## Typography
+
+Public Sans (self-hosted from `@fontsource/public-sans`, Latin subset, 400–700) for Latin and figures; CJK falls back to the system faces PingFang TC / Microsoft JhengHei. Noto Sans TC is not loaded, to keep first paint light.
+
+- **Hero figure** (2.5rem/700): one per page — 結餘 on 統計.
+- **Figure** (1.5rem/700, 1.25rem on phones): 收入, 支出, the budget remainder.
+- **Section title** 15px/700, **body** 14px/400, **label** 12px/500 in ink-3.
+- No weight above 700.
+
+## Layout
+
+- App bar 56px with a hairline below. Desktop (≥1024px): text navigation, current page ink 700 over a 2px accent underline, no icons. Phones: bottom bar, current cell in accent with a 2px top rule.
+- **統計** order: statement totals (結餘 wide, 收入 and 支出 beside, split by hairlines, closed by a 3px double rule) → 「{M} 月預算」 ledger (Month only) → 「錢從哪來、流去哪」 Sankey → time chart (heatmap for Month, bars otherwise) → 「結餘怎麼累積」 waterfall (Year only).
+- Phones (≤720px): totals stack (結餘 full width, 收入 and 支出 side by side).
+
+## Elevation & Depth
+
+Flat. Panels have a 1px rule and no shadow. Shadows exist only on floating layers (menus, the transaction sheet, toasts) and carry a real offset and blur.
+
+## Shapes
+
+Panels, tables, bars and tracks: 0px corners. Controls (buttons, fields, tags, segmented controls, category markers): 2px. No pills, no circles.
+
+## Components
+
+- **Buttons:** 40px (32px small). Primary is the only filled button; hover darkens to accent-deep.
+- **Fields:** 40px ruled boxes, 44px on phones; focus is a 1px accent border plus 1px inset ring. On touch screens every `input`, `select` and `textarea` is 16px (`src/style.css`): iOS zooms into smaller fields and a home-screen PWA never zooms back out. Zoom is never locked with `maximum-scale`.
+- **Tags:** 20px, 1px rule, 2px corner, 12px/600. 「超支 N」 is an error-outlined tag, not a filled badge.
+- **Budget ledger (`BudgetPanel`):** remainder as a figure, the total bullet, then per-group rows with columns 分類 / 已用 / 預算 / 剩餘 and the bullet track under each row (0–75% band, 75–100% band-strong, used in ink or over, pace in accent). The `compact` variant on 記帳 keeps 「已用 / 預算」 in one cell.
+- **Sankey (`SankeyChart`, layout in `src/lib/sankey.ts`):** income categories → the period's income → expense groups and 結餘. The ledger does not record which income paid which expense, so no ribbon joins a source to a group directly. A deficit appears on the left as 動用存款. Ribbons are neutral; 結餘 is accent; groups over their own budget are over-red. At most 4 sources and 7 targets, the rest folded into 其他. Under it, 「看明細」 opens the exact table with each group's categories and a link into 明細.
+- **Waterfall (`WaterfallChart`):** HTML rows, one per month, each bar floating from the running total before it; deficit months in over-red; a 全年 row in ink closed by a double rule. Labels and amounts are never truncated.
+- **Transaction ledger (`RouteList`, 明細 and 記帳 recent):** an ink rule on top, one 48px row per transaction (marker, category over note and recorder, amount), each day opened by a band-tinted sub-head with its date, weekday (今天 in accent) and subtotal, the whole list closed by a double rule. 明細's month totals sit above it as three figures split by hairlines over a double rule.
+- **Charts first:** every chart keeps its exact numbers one disclosure below it, never a "?" icon.
+
+## Do's and Don'ts
+
+- **Do** print the ledger name and 「共用」 tag instead of colouring the ledger.
+- **Do** sign every net amount (+ / −) and keep red for overspend and deficits.
+- **Do** keep form fields at 16px on touch screens.
+- **Don't** use market red/green, ledger colours, pills, circles, gradients or thick side stripes.
+- **Don't** add a second hero figure to a page.
+- **Don't** put two numbers in one cell in the full budget ledger.

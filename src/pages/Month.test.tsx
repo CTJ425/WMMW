@@ -32,7 +32,7 @@ const monthTxs: TransactionWithDetails[] = [
   makeTx({ id: 't1', amount: 120, category_id: 'c-lunch', category_name: '午餐' }),
   makeTx({ id: 't2', amount: 280, category_id: 'c-dinner', category_name: '晚餐' }),
   makeTx({ id: 't3', amount: 900, category_id: 'c-mrt', category_name: '捷運', ...move }),
-  makeTx({ id: 't4', amount: 50000, group_id: 'g-pay', group_name: '薪資', kind: 'income' }),
+  makeTx({ id: 't4', amount: 50000, category_id: 'c-pay', category_name: '月薪', group_id: 'g-pay', group_name: '薪資', kind: 'income' }),
 ];
 
 const summaryFixture: PeriodSummaryItem[] = [
@@ -103,7 +103,7 @@ function renderPage({ seriesError = false } = {}) {
   return userEvent.setup();
 }
 
-const distribution = () => within(screen.getByRole('region', { name: '支出分布' }));
+const distribution = () => within(screen.getByRole('region', { name: '錢從哪來、流去哪' }));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -123,22 +123,45 @@ describe('Month (統計)', () => {
     expect(screen.getByRole('button', { name: '下個月' })).toBeDisabled();
   });
 
-  it('renders Donut chart with group ranking and expands subcategory drill-down on click', async () => {
-    const user = renderPage();
-    const expense = sumTotals(monthTxs).expense;
-    await waitFor(() => expect(distribution().getByText('共 1,300')).toBeInTheDocument());
-    expect(expense).toBe(1300);
-    const rows = distribution().getAllByTestId('legend-row').map((r) => r.textContent);
-    expect(rows).toEqual(['交通69.2%900', '餐食30.8%400']);
-    expect(distribution().getByRole('img', { name: '各群組支出比例' })).toBeInTheDocument();
+  it('leads with 結餘 and closes the totals with 收入 and 支出 beside it', async () => {
+    renderPage();
+    const totals = within(await screen.findByRole('region', { name: '期間收支總覽' }));
+    expect(sumTotals(monthTxs)).toMatchObject({ income: 50000, expense: 1300 });
+    expect(totals.getByText('+48,700')).toBeInTheDocument();
+    expect(totals.getByText('儲蓄率 97.4%・收入減支出')).toBeInTheDocument();
+    expect(totals.getByText('50,000')).toBeInTheDocument();
+    expect(totals.getByText('1,300')).toBeInTheDocument();
+  });
 
-    await user.click(distribution().getByRole('button', { name: /餐食/ }));
-    expect(distribution().getByText('晚餐')).toBeInTheDocument();
-    expect(distribution().getByText('午餐')).toBeInTheDocument();
+  it('lists where the money went under the Sankey, with links into 明細', async () => {
+    const user = renderPage();
+    await waitFor(() => expect(distribution().getByText('看明細')).toBeInTheDocument());
+    await user.click(distribution().getByText('看明細'));
+    const rows = distribution()
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => [...r.querySelectorAll('td')].map((td) => td.textContent).join('|'));
+    expect(rows).toEqual([
+      '月薪|50,000|100.0%',
+      '收入合計|50,000|',
+      '交通查看「交通」明細明細|−900|1.8%',
+      '捷運|−900|',
+      '餐食查看「餐食」明細明細|−400|0.8%',
+      '晚餐|−280|',
+      '午餐|−120|',
+      '結餘|+48,700|97.4%',
+    ]);
     expect(distribution().getByRole('link', { name: /查看「餐食」明細/ })).toHaveAttribute(
       'href',
       '/transactions?group=g-food',
     );
+  });
+
+  it('draws the year waterfall from each month\'s net in 年 view', async () => {
+    const user = renderPage();
+    await user.click(screen.getByRole('button', { name: '年' }));
+    const wf = within(await screen.findByRole('region', { name: '結餘怎麼累積' }));
+    expect(wf.getByRole('img')).toHaveAccessibleName('收支瀑布圖：10 月 +10,800、11 月 +48,700、全年 +59,500');
   });
 
   it('renders the 7x5 Calendar Heatmap and BudgetPanel in Month view', async () => {
@@ -177,7 +200,7 @@ describe('Month (統計)', () => {
     const budget = within(screen.getByRole('region', { name: '10 月預算' }));
     expect(budget.getByText('已結束')).toBeInTheDocument();
     expect(fetchTransactionsRange).toHaveBeenLastCalledWith('l-personal', '2026-10-01', '2026-10-31');
-    expect(await distribution().findByText('這個期間還沒有支出')).toBeInTheDocument();
+    expect(await distribution().findByText('這個期間還沒有收支')).toBeInTheDocument();
   });
 
   it('reports a load failure at the top of the page', async () => {

@@ -2,7 +2,7 @@ import React from 'react';
 import { DAY_NAMES, formatAmount, getGroupCssVar } from '../lib/format';
 import type { TransactionWithDetails } from '../lib/types';
 
-// Transactions as a metro line: each day is a stop (docs/UI-SPEC.md §6, item 4).
+// Transactions as a statement ledger: each day opens with a sub-head and its subtotal (docs/UI-SPEC.md §6, item 4).
 
 interface RouteListProps {
   /** Already sorted newest first (date, then creation time). */

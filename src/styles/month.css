@@ -1,4 +1,4 @@
-/* 統計 (日/週/月/年) — Industrial Precision KPI strip, Donut Ring, Bar Chart & 7x5 Calendar Heatmap. */
+/* 統計 (日/週/月/年) — statement totals, budget ledger, Sankey, bar chart, 7x5 heatmap and the year waterfall. */
 
 .stats-head {
   flex-wrap: wrap;
@@ -16,269 +16,199 @@
   padding: 5px 12px;
 }
 
-.kpi-strip {
+
+/* ---------- Statement totals (結餘 lead, 收入 / 支出 beside, double rule) ---------- */
+.stmt-totals {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-bottom: 14px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  margin-bottom: 32px;
+  border-bottom: 3px double var(--ink);
 }
 
-.kpi-cell {
-  padding: 14px 16px;
-  min-width: 0;
+.stmt-totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 20px 16px 0;
 }
 
-.kpi-cell + .kpi-cell {
+.stmt-totals > div + div {
+  padding-left: 20px;
   border-left: 1px solid var(--rule);
 }
 
-.kpi-cell small {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 4px;
+.stmt-totals-label {
   color: var(--ink-3);
   font-size: 12px;
-  font-weight: 600;
-}
-
-.kpi-cell b {
-  display: block;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.kpi-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: var(--r-sm);
-  background: var(--income-tint);
-  color: var(--income);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.kpi-badge.is-over {
-  background: var(--over-tint);
-  color: var(--over);
-}
-
-@media (min-width: 1024px) {
-  .kpi-cell {
-    padding: 16px 20px;
-  }
-
-  .kpi-cell b {
-    font-size: 24px;
-  }
-}
-
-/* ---------- Precision Donut Ring + Inline Subcategory Drill-down ---------- */
-.donut-wrap {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  padding-top: 4px;
-}
-
-.donut-visual {
-  position: relative;
-  width: 196px;
-  height: 196px;
-  margin: 6px auto 12px;
-}
-
-.donut-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.donut-track {
-  stroke: var(--sunk);
-}
-
-.donut-seg {
-  cursor: pointer;
-  transition: opacity 0.16s var(--ease), stroke-width 0.16s var(--ease);
-}
-
-.donut-seg.is-dim {
-  opacity: 0.28;
-}
-
-.donut-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px;
-  pointer-events: none;
-}
-
-.donut-center-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
-
-.donut-center-val {
-  margin-top: 2px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  line-height: 1.15;
-}
-
-.donut-center-sub {
-  margin-top: 3px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
-
-.legend {
-  min-width: 0;
-}
-
-.legend-group {
-  border-top: 1px solid var(--rule);
-}
-
-.legend-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 20px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-size: 14px;
-  text-align: left;
-  transition: background-color 0.14s var(--ease);
-}
-
-.legend-row:hover {
-  background: var(--sunk);
-}
-
-.legend-group.is-open .legend-row {
-  background: var(--sunk);
-}
-
-.legend-name {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.legend-row .pct {
-  width: 48px;
-  color: var(--ink-3);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: right;
-}
-
-.legend-row b {
-  min-width: 72px;
-  font-weight: 700;
-  text-align: right;
-}
-
-.drill-box {
-  padding: 10px 20px 14px 40px;
-  background: var(--ground);
-  border-top: 1px solid var(--rule);
-}
-
-.drill-list {
-  display: grid;
-  gap: 8px;
-}
-
-.drill-row-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.drill-cat-name {
-  color: var(--ink);
   font-weight: 500;
 }
 
-.drill-cat-name small {
+.stmt-totals-hero {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.stmt-totals-fig {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.stmt-totals-note {
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: 13px;
 }
 
-.drill-track {
-  height: 5px;
-  margin-top: 4px;
-  border-radius: 2px;
-  background: var(--rule);
-  overflow: hidden;
+@media (max-width: 720px) {
+  .stmt-totals {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stmt-totals > .stmt-totals-lead {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stmt-totals > div:nth-child(2) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stmt-totals > div {
+    padding-top: 12px;
+  }
+
+  .stmt-totals-fig {
+    font-size: 1.25rem;
+  }
 }
 
-.drill-fill {
-  height: 100%;
-  border-radius: 2px;
+/* ---------- Sankey: 錢從哪來、流去哪 ---------- */
+.sankey-box {
+  padding: 0 12px;
 }
 
-.drill-foot {
+.sankey-svg {
+  display: block;
+  overflow: visible;
+}
+
+.sk-link {
+  fill: color-mix(in oklab, var(--rule-2) 32%, transparent);
+  transition: opacity 0.15s var(--ease);
+}
+
+.sk-link.is-keep {
+  fill: color-mix(in oklab, var(--line) 30%, transparent);
+}
+
+.sk-link.is-over {
+  fill: color-mix(in oklab, var(--over) 24%, transparent);
+}
+
+.sk-label {
+  fill: var(--ink);
+  font-size: 13px;
+}
+
+.sk-label.is-keep {
+  font-weight: 700;
+}
+
+.sk-value {
+  fill: var(--ink-2);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-link {
+    transition: none;
+  }
+}
+
+/* ---------- Exact numbers under a chart ---------- */
+.chart-more {
+  border-top: 1px solid var(--rule);
+}
+
+.chart-more > summary {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  color: var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chart-more > summary:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+}
+
+table.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ledger th {
+  padding: 8px 20px 6px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.ledger td {
+  padding: 9px 20px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+
+.ledger th:first-child,
+.ledger td:first-child {
+  text-align: left;
+}
+
+.ledger th + th,
+.ledger td + td {
+  padding-left: 0;
+}
+
+.ledger tr.is-sub td,
+.ledger tr.is-group td {
+  font-weight: 600;
+}
+
+.ledger tr.is-cat td {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.ledger tr.is-cat td:first-child {
+  padding-left: 36px;
+}
+
+.ledger tr.is-total td {
+  border-bottom: 3px double var(--ink);
+  font-weight: 700;
+}
+
+.ledger .tag-over {
+  margin-left: 8px;
 }
 
 .drill-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 700;
+  margin-left: 10px;
   color: var(--line);
-  text-decoration: none;
-}
-
-.drill-link:hover {
-  text-decoration: underline;
-}
-
-@media (min-width: 720px) {
-  .donut-wrap {
-    grid-template-columns: 236px 1fr;
-    align-items: start;
-    gap: 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .donut-visual {
-    margin: 20px auto;
-  }
-
-  .legend {
-    border-left: 1px solid var(--rule);
-  }
-
-  .legend-group:first-child {
-    border-top: 0;
-  }
+  font-size: 12px;
+  font-weight: 500;
 }
 
 /* ---------- Adaptive Spending Bar Chart (Day / Week / Year) ---------- */
@@ -324,11 +254,11 @@
 }
 
 .bar-key .sw-inc {
-  background: var(--income);
+  background: var(--rule-2);
 }
 
 .bar-key .sw-exp {
-  background: var(--line);
+  background: var(--ink);
 }
 
 .bar-chart svg {
@@ -361,13 +291,13 @@
 }
 
 .bar-slot .bar-exp {
-  fill: var(--line);
+  fill: var(--ink);
   opacity: 0.82;
   transition: opacity 0.14s var(--ease);
 }
 
 .bar-slot .bar-inc {
-  fill: var(--income);
+  fill: var(--rule-2);
   opacity: 0.82;
   transition: opacity 0.14s var(--ease);
 }
@@ -499,73 +429,57 @@
   color: var(--line-ink);
 }
 
-/* ---------- Cashflow Waterfall Chart (Month & Year views) ---------- */
-.wf-chart {
-  padding: 0 16px 16px;
+/* ---------- Year waterfall: 結餘怎麼累積 ---------- */
+.wf {
+  border-top: 1px solid var(--ink);
 }
 
-.wf-chart svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.wf-row {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr) 6.5em;
+  gap: 12px;
+  align-items: center;
+  height: 32px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
 }
 
-.wf-chart .grid line {
-  stroke: var(--rule);
-  stroke-dasharray: 2 3;
+.wf-track {
+  position: relative;
+  height: 100%;
 }
 
-.wf-chart .wf-zero {
-  stroke: var(--rule-2);
-  stroke-width: 1.5;
-  stroke-dasharray: none;
+.wf-zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule-2);
 }
 
-.wf-chart .wf-conn {
-  stroke: var(--rule-2);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
+.wf-bar {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  background: var(--rule-2);
 }
 
-.wf-chart .axis-y,
-.wf-chart .axis-x {
-  fill: var(--ink-3);
-  font-size: 11px;
-  font-weight: 600;
+.wf-bar.is-neg {
+  background: var(--over);
 }
 
-.wf-chart .wf-val {
-  fill: var(--ink-2);
-  font-size: 10px;
+.wf-bar.is-total {
+  top: 7px;
+  bottom: 7px;
+  background: var(--ink);
+}
+
+.wf-value {
+  text-align: right;
+}
+
+.wf-row.is-total {
+  height: 40px;
+  border-bottom: 3px double var(--ink);
   font-weight: 700;
-}
-
-.wf-slot {
-  cursor: pointer;
-}
-
-.wf-slot .wf-bar {
-  opacity: 0.88;
-  transition: opacity 0.14s var(--ease);
-}
-
-.wf-slot:hover .wf-bar,
-.wf-slot.is-active .wf-bar {
-  opacity: 1;
-}
-
-.wf-slot.is-active .axis-x,
-.wf-slot.is-active .wf-val {
-  fill: var(--ink);
-  font-weight: 800;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .donut-seg,
-  .bar-slot .bar-exp,
-  .bar-slot .bar-inc,
-  .hm-cell,
-  .wf-slot .wf-bar {
-    transition: none;
-  }
 }

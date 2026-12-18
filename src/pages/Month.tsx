@@ -1,12 +1,12 @@
 import React, { useId, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BudgetPanel } from '../components/BudgetPanel';
-import { DonutChart, type GroupBreakdown } from '../components/DonutChart';
 import { Icon } from '../components/Icon';
 import { useLedger } from '../components/ledgerContext';
 import { MonthHeatmap } from '../components/MonthHeatmap';
+import { SankeyChart, type FlowCategory, type FlowGroup } from '../components/SankeyChart';
 import { SpendingBarChart } from '../components/SpendingBarChart';
-import { WaterfallChart } from '../components/WaterfallChart';
+import { WaterfallChart, type WaterfallStep } from '../components/WaterfallChart';
 import {
   fetchCategories,
   fetchEffectiveBudgets,
@@ -22,9 +22,10 @@ import {
   type PeriodGranularity,
 } from '../lib/period';
 import { sumTotals } from '../lib/totals';
-import type { PeriodSummaryItem, TransactionWithDetails } from '../lib/types';
+import type { BudgetRow, PeriodSeriesPoint, PeriodSummaryItem, TransactionWithDetails } from '../lib/types';
 
-// 統計: single-source-of-truth 日 / 週 / 月 / 年 spending review with Donut, Bar & Heatmap.
+// 統計: one statement page per 日 / 週 / 月 / 年 period — totals closed by a double rule, the budget ledger,
+// where the money went (Sankey), when it was spent (heatmap / bars) and, for a year, how the balance built up.
 
 const GRANULARITIES: [PeriodGranularity, string][] = [
   ['day', '日'],
@@ -33,7 +34,7 @@ const GRANULARITIES: [PeriodGranularity, string][] = [
   ['year', '年'],
 ];
 
-function groupFromTransactions(transactions: TransactionWithDetails[]): GroupBreakdown[] {
+function groupFromTransactions(transactions: TransactionWithDetails[]): FlowGroup[] {
   const groups = new Map<
     string,
     {
@@ -71,14 +72,13 @@ function groupFromTransactions(transactions: TransactionWithDetails[]): GroupBre
     .map((g) => ({
       id: g.id,
       name: g.name,
-      color: g.color,
       amount: g.amount,
       categories: [...g.cats.values()].sort((a, b) => b.amount - a.amount),
     }))
     .sort((a, b) => b.amount - a.amount);
 }
 
-function groupFromSummary(items: PeriodSummaryItem[]): GroupBreakdown[] {
+function groupFromSummary(items: PeriodSummaryItem[]): FlowGroup[] {
   const groups = new Map<
     string,
     {
@@ -110,12 +110,50 @@ function groupFromSummary(items: PeriodSummaryItem[]): GroupBreakdown[] {
     .map((g) => ({
       id: g.id,
       name: g.name,
-      color: g.color,
       amount: g.amount,
       categories: g.cats.sort((a, b) => b.amount - a.amount),
     }))
     .sort((a, b) => b.amount - a.amount);
 }
+
+/** Income by category: the Sankey's sources. */
+function incomeFromTransactions(transactions: TransactionWithDetails[]): FlowCategory[] {
+  const cats = new Map<string, FlowCategory>();
+  for (const tx of transactions) {
+    if (tx.kind !== 'income' || tx.amount === 0) continue;
+    const c = cats.get(tx.category_id) ?? { id: tx.category_id, name: tx.category_name, amount: 0 };
+    c.amount += tx.amount;
+    cats.set(tx.category_id, c);
+  }
+  return [...cats.values()];
+}
+
+function incomeFromSummary(items: PeriodSummaryItem[]): FlowCategory[] {
+  return items
+    .filter((i) => i.kind === 'income' && i.total_amount !== 0)
+    .map((i) => ({ id: i.category_id, name: i.category_name, amount: i.total_amount }));
+}
+
+/** Expense groups whose own budget is exceeded in this period. */
+function overBudgetGroups(budgets: BudgetRow[], groups: FlowGroup[]): Set<string> {
+  const spent = new Map(groups.map((g) => [g.id, g.amount]));
+  return new Set(
+    budgets.filter((b) => b.group_id && (spent.get(b.group_id) ?? 0) > b.amount).map((b) => b.group_id!),
+  );
+}
+
+/** A year's months as waterfall steps: each month's net, up to the latest month with data. */
+function monthSteps(series: PeriodSeriesPoint[]): WaterfallStep[] {
+  return [...series]
+    .sort((a, b) => a.bucket_date.localeCompare(b.bucket_date))
+    .map((p) => ({
+      key: p.bucket_date,
+      label: `${Number(p.bucket_date.slice(5, 7))} 月`,
+      value: p.income_total - p.expense_total,
+    }));
+}
+
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatAmount(Math.abs(n))}`;
 
 function totalsFromSummary(items: PeriodSummaryItem[]) {
   let expense = 0;
@@ -154,7 +192,7 @@ export const Month: React.FC = () => {
   const [granularity, setGranularity] = useState<PeriodGranularity>('month');
   const [anchor, setAnchor] = useState<Date>(() => new Date());
 
-  const distHeadingId = useId();
+  const flowHeadingId = useId();
   const chartHeadingId = useId();
   const waterfallHeadingId = useId();
 
@@ -218,8 +256,23 @@ export const Month: React.FC = () => {
     [isMonth, transactions, summaryItems],
   );
 
+  const incomes = useMemo(
+    () => (isMonth ? incomeFromTransactions(transactions) : incomeFromSummary(summaryItems)),
+    [isMonth, transactions, summaryItems],
+  );
+
+  const overGroupIds = useMemo(
+    () => (isMonth ? overBudgetGroups(budgetsQuery.data ?? [], spendByGroup) : undefined),
+    [isMonth, budgetsQuery.data, spendByGroup],
+  );
+
+  const yearSteps = useMemo(
+    () => (granularity === 'year' ? monthSteps(seriesQuery.data ?? []) : []),
+    [granularity, seriesQuery.data],
+  );
+
   const savingsRate =
-    totals.income > 0 ? Math.round(((totals.income - totals.expense) / totals.income) * 100) : null;
+    totals.income > 0 ? ((totals.income - totals.expense) / totals.income) * 100 : null;
 
   const error =
     (isMonth ? transactionsQuery.error ?? budgetsQuery.error : summaryQuery.error) ??
@@ -279,35 +332,30 @@ export const Month: React.FC = () => {
         </div>
       </div>
 
-      {/* Unified KPI strip: 支出 -> 收入 -> 結餘 (matches 明細 order) */}
+      {/* Statement totals: 結餘 leads, 收入 and 支出 beside it, closed by a double rule. */}
       {!isLoadingStats && (
-        <section className="panel kpi-strip" aria-label="期間收支總覽">
-          <div className="kpi-cell">
-            <small>支出</small>
-            <b className="num">{formatAmount(totals.expense)}</b>
+        <section className="stmt-totals" aria-label="期間收支總覽">
+          <div className="stmt-totals-lead">
+            <span className="stmt-totals-label">結餘</span>
+            <b className={`stmt-totals-hero num${totals.net < 0 ? ' over' : ''}`}>{signed(totals.net)}</b>
+            <span className="stmt-totals-note num">
+              {savingsRate !== null ? `儲蓄率 ${savingsRate.toFixed(1)}%・收入減支出` : '收入減支出'}
+            </span>
           </div>
-          <div className="kpi-cell">
-            <small>收入</small>
-            <b className="num inc">{formatAmount(totals.income)}</b>
+          <div>
+            <span className="stmt-totals-label">收入</span>
+            <b className="stmt-totals-fig num">{formatAmount(totals.income)}</b>
+            <span className="stmt-totals-note num">{incomes.length} 個來源</span>
           </div>
-          <div className="kpi-cell">
-            <small>
-              結餘
-              {savingsRate !== null && (
-                <span className={`kpi-badge num ${savingsRate < 0 ? 'is-over' : ''}`}>
-                  儲蓄率 {savingsRate}%
-                </span>
-              )}
-            </small>
-            <b className={`num ${totals.net < 0 ? 'over' : totals.net > 0 ? 'inc' : ''}`}>
-              {totals.net > 0 ? '+' : totals.net < 0 ? '−' : ''}
-              {formatAmount(Math.abs(totals.net))}
-            </b>
+          <div>
+            <span className="stmt-totals-label">支出</span>
+            <b className="stmt-totals-fig num">{formatAmount(totals.expense)}</b>
+            <span className="stmt-totals-note num">{spendByGroup.length} 個群組</span>
           </div>
         </section>
       )}
 
-      {/* Monthly budget panel (only shown in Month view — no fake prorated budgets) */}
+      {/* Monthly budget ledger (Month view only — no fake prorated budgets) */}
       {isMonth && (
         <BudgetPanel
           year={period.year}
@@ -319,7 +367,24 @@ export const Month: React.FC = () => {
         />
       )}
 
-      {/* Time-series visualization: Heatmap for Month, Bar Chart for Day / Week / Year */}
+      {/* Where the money came from and went: Sankey, exact numbers one disclosure below */}
+      <section className="panel" aria-labelledby={flowHeadingId}>
+        <div className="panel-head">
+          <h2 className="sec" id={flowHeadingId}>
+            錢從哪來、流去哪
+          </h2>
+          <span className="aside">寬度＝金額；藍色是留下來的錢</span>
+        </div>
+        {isLoadingStats ? (
+          <div className="empty-box">載入中...</div>
+        ) : totals.income === 0 && totals.expense === 0 ? (
+          <div className="empty-box">這個期間還沒有收支</div>
+        ) : (
+          <SankeyChart incomes={incomes} groups={spendByGroup} overGroupIds={overGroupIds} />
+        )}
+      </section>
+
+      {/* When it was spent: Heatmap for Month, Bar Chart for Day / Week / Year */}
       <section className="panel" aria-labelledby={chartHeadingId}>
         <div className="panel-head">
           <h2 className="sec" id={chartHeadingId}>
@@ -347,35 +412,18 @@ export const Month: React.FC = () => {
         )}
       </section>
 
-      {/* Category breakdown: Interactive Donut Ring + inline drill-down */}
-      <section className="panel" aria-labelledby={distHeadingId}>
-        <div className="panel-head">
-          <h2 className="sec" id={distHeadingId}>
-            支出分布
-          </h2>
-          {!isLoadingStats && (
-            <span className="aside num">共 {formatAmount(totals.expense)}</span>
-          )}
-        </div>
-        {isLoadingStats ? (
-          <div className="empty-box">載入中...</div>
-        ) : spendByGroup.length === 0 ? (
-          <div className="empty-box">這個期間還沒有支出</div>
-        ) : (
-          <DonutChart groups={spendByGroup} total={totals.expense} />
-        )}
-      </section>
-
-      {/* Cashflow Waterfall (Month & Year views when there is activity) */}
-      {(isMonth || granularity === 'year') && !isLoadingStats && (totals.income > 0 || totals.expense > 0) && (
+      {/* How the year's balance built up: one row per month (Year view) */}
+      {granularity === 'year' && yearSteps.length > 0 && (
         <section className="panel" aria-labelledby={waterfallHeadingId}>
           <div className="panel-head">
             <h2 className="sec" id={waterfallHeadingId}>
-              收支瀑布圖
+              結餘怎麼累積
             </h2>
-            <span className="aside num">{period.label}</span>
+            <span className="aside">赤字月份往回扣</span>
           </div>
-          <WaterfallChart income={totals.income} groups={spendByGroup} net={totals.net} />
+          <div className="panel-body">
+            <WaterfallChart steps={yearSteps} totalLabel="全年" />
+          </div>
         </section>
       )}
     </div>

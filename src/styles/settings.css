@@ -50,7 +50,7 @@
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--r);
   background: var(--sunk);
   color: var(--ink-2);
 }
@@ -155,7 +155,7 @@
   flex: none;
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: var(--r-sm);
 }
 
 .grp-head b {
@@ -272,7 +272,7 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--r-sm);
   cursor: pointer;
 }
 

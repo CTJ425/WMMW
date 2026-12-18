@@ -1,9 +1,10 @@
-/* Design tokens — Industrial Precision system (Anodized Light & Dark Steel).
+/* Design tokens — statement system ("今天這一頁的對帳單": white paper, ink, printed ruling, one blue accent).
  *
- * Three non-overlapping layers:
- *   1. :root            light base: anodized cool aluminum ground, matte white panels, sharp hairline steel rules
- *   2. dark branches    redefine every variable that has a dark value, never --line*
- *   3. [data-ledger]    repoints --line* to the shared ledger, never touches raw colours
+ * Layers:
+ *   1. :root           light base
+ *   2. dark branches   the same statement at night; both blocks must stay identical
+ * Ledger identity is printed as text (ledger name and a 「共用」 tag), not coloured: --line is the one
+ * accent for every ledger. --income is ink: amounts carry their sign, and red is kept for overspend only.
  * Light/dark follows the meta[name="color-scheme"] content written by src/lib/theme.ts.
  */
 
@@ -11,67 +12,65 @@
 :root {
   color-scheme: light dark;
 
-  /* Shell & topbar */
-  --shell: #F8F9FB;
-  --shell-2: #E6E9EF;
-  --shell-ink: #111418;
-  --shell-muted: #525B69;
-
-  /* Surfaces & structural steel rules */
-  --ground: #EAECEF;
+  --shell: #FFFFFF;
+  --shell-2: #EFF3F7;
+  --shell-ink: #16191D;
+  --shell-muted: #444D58;
+  --ground: #FFFFFF;
   --surface: #FFFFFF;
-  --sunk: #F1F3F6;
-  --rule: #D1D7E0;
-  --rule-2: #B0B9C6;
-
-  /* Ink */
-  --ink: #111418;
-  --ink-2: #3F4754;
-  --ink-3: #616B7A;
-
-  /* States (Industrial instrument semantics) */
-  --over: #DC2626;
-  --over-tint: #FEF2F2;
-  --income: #059669;
-  --income-tint: #ECFDF5;
+  --sunk: #EFF3F7;
+  --band-strong: #E3E9F0;
+  --raised: #F6F8FA;
+  --rule: #D3DAE3;
+  --rule-2: #8A94A1;
+  --ink: #16191D;
+  --ink-2: #444D58;
+  --ink-3: #636C78;
+  --over: #B3261E;
+  --over-tint: #FBEDEC;
+  --warn: #8A6100;
+  --income: #16191D;
+  --income-tint: #EFF3F7;
   --income-ink: #FFFFFF;
+  --accent: #2C5785;
+  --accent-deep: #234769;
+  --accent-ink: #FFFFFF;
+  --accent-tint: #E6EDF5;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --pill-shadow: none;
+  --menu-shadow: 0 8px 24px rgba(22, 25, 29, 0.14), 0 2px 4px rgba(22, 25, 29, 0.06);
+  --sheet-shadow: 0 -8px 24px rgba(22, 25, 29, 0.16);
+  --g1: #2C5785;
+  --g2: #A07400;
+  --g3: #6B4FA0;
+  --g4: #B0487A;
+  --g5: #3B7A8C;
+  --g6: #7A6650;
+  --g7: #5A6B85;
+  --g8: #8C5A3C;
 
-  /* Mechanical contact elevation (crisp, never blurry glow) */
-  --card-shadow: 0 1px 2px rgba(17, 20, 24, 0.05), 0 1px 0 rgba(17, 20, 24, 0.04);
-  --card-shadow-hover: 0 3px 8px rgba(17, 20, 24, 0.08), 0 1px 0 rgba(17, 20, 24, 0.06);
-  --pill-shadow: 0 1px 2px rgba(17, 20, 24, 0.09);
-  --menu-shadow: 0 10px 28px rgba(17, 20, 24, 0.14), 0 2px 4px rgba(17, 20, 24, 0.06);
-  --sheet-shadow: 0 -8px 28px rgba(17, 20, 24, 0.18);
+  /* The one accent: actionable, selected, focus, and money kept (結餘). */
+  --line: var(--accent);
+  --line-ink: var(--accent-ink);
+  --line-tint: var(--accent-tint);
 
-  /* Raw ledger colours: Steel Blue (personal) & Signal Orange (family) */
-  --personal: #0284C7;
-  --personal-ink: #FFFFFF;
-  --personal-tint: #E0F2FE;
-  --family: #EA580C;
-  --family-ink: #FFFFFF;
-  --family-tint: #FFEDD5;
+  /* Legacy aliases kept so older selectors resolve to the accent. */
+  --personal: var(--accent);
+  --personal-ink: var(--accent-ink);
+  --personal-tint: var(--accent-tint);
+  --family: var(--accent);
+  --family-ink: var(--accent-ink);
+  --family-tint: var(--accent-tint);
 
-  /* Derived: active ledger accent (layer 3 repoints these) */
-  --line: var(--personal);
-  --line-ink: var(--personal-ink);
-  --line-tint: var(--personal-tint);
-
-  /* Category groups */
-  --g1: #0284C7;
-  --g2: #EA580C;
-  --g3: #059669;
-  --g4: #7C3AED;
-  --g5: #DB2777;
-  --g6: #65A30D;
-  --g7: #0891B2;
-  --g8: #B45309;
-
-  /* Precision chamfered radii & motion */
-  --r: 6px;
-  --r-card: 8px;
-  --r-sm: 4px;
-  --r-pill: 4px;
+  /* Square statement geometry: 0 for tables and panels, 2px for controls. */
+  --r: 2px;
+  --r-card: 0px;
+  --r-sm: 2px;
+  --r-pill: 2px;
   --ease: cubic-bezier(.16, 1, .3, 1);
+
+  --font: "Public Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
 
   accent-color: var(--line);
 }
@@ -84,48 +83,43 @@
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
 
-  --shell: #14171C;
-  --shell-2: #1E232B;
-  --shell-ink: #F1F5F9;
-  --shell-muted: #94A0B2;
-
-  --ground: #0D0F12;
-  --surface: #161A20;
-  --sunk: #1D222A;
-  --rule: #2A313C;
-  --rule-2: #3D4655;
-
-  --ink: #F1F5F9;
-  --ink-2: #AEB8C7;
-  --ink-3: #8390A3;
-
-  --over: #F87171;
-  --over-tint: #31191C;
-  --income: #34D399;
-  --income-tint: #0E2B22;
-  --income-ink: #0B0D10;
-
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.45);
-  --pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
-
-  --personal: #38BDF8;
-  --personal-ink: #08131E;
-  --personal-tint: #102A3C;
-  --family: #FB923C;
-  --family-ink: #1C0D02;
-  --family-tint: #351E0D;
-
-  --g1: #38BDF8;
-  --g2: #FB923C;
-  --g3: #34D399;
-  --g4: #A78BFA;
-  --g5: #F472B6;
-  --g6: #A3E635;
-  --g7: #22D3EE;
-  --g8: #F59E0B;
+  --shell: #11151A;
+  --shell-2: #1A2129;
+  --shell-ink: #E7EBF0;
+  --shell-muted: #B9C2CC;
+  --ground: #11151A;
+  --surface: #11151A;
+  --sunk: #1A2129;
+  --band-strong: #222B35;
+  --raised: #161C22;
+  --rule: #29323D;
+  --rule-2: #56616E;
+  --ink: #E7EBF0;
+  --ink-2: #B9C2CC;
+  --ink-3: #8F99A5;
+  --over: #FF8A80;
+  --over-tint: #2E1A1A;
+  --warn: #E0B44D;
+  --income: #E7EBF0;
+  --income-tint: #1A2129;
+  --income-ink: #11151A;
+  --accent: #8DB3E2;
+  --accent-deep: #A9C6EA;
+  --accent-ink: #0D1620;
+  --accent-tint: #1B2A3B;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --pill-shadow: none;
+  --menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --sheet-shadow: 0 -8px 28px rgba(0, 0, 0, 0.6);
+  --g1: #8DB3E2;
+  --g2: #E0B44D;
+  --g3: #B49BE0;
+  --g4: #E58FB8;
+  --g5: #7CC3D4;
+  --g6: #C2AE93;
+  --g7: #A3B1C7;
+  --g8: #D79E7C;
 }
 
 /* ---------- Layer 2: dark (follow system) — keep identical to the block above ---------- */
@@ -133,54 +127,42 @@
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
     color-scheme: dark;
 
-    --shell: #14171C;
-    --shell-2: #1E232B;
-    --shell-ink: #F1F5F9;
-    --shell-muted: #94A0B2;
-
-    --ground: #0D0F12;
-    --surface: #161A20;
-    --sunk: #1D222A;
-    --rule: #2A313C;
-    --rule-2: #3D4655;
-
-    --ink: #F1F5F9;
-    --ink-2: #AEB8C7;
-    --ink-3: #8390A3;
-
-    --over: #F87171;
-    --over-tint: #31191C;
-    --income: #34D399;
-    --income-tint: #0E2B22;
-    --income-ink: #0B0D10;
-
-    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.45);
-    --pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    --menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-    --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
-
-    --personal: #38BDF8;
-    --personal-ink: #08131E;
-    --personal-tint: #102A3C;
-    --family: #FB923C;
-    --family-ink: #1C0D02;
-    --family-tint: #351E0D;
-
-    --g1: #38BDF8;
-    --g2: #FB923C;
-    --g3: #34D399;
-    --g4: #A78BFA;
-    --g5: #F472B6;
-    --g6: #A3E635;
-    --g7: #22D3EE;
-    --g8: #F59E0B;
+    --shell: #11151A;
+    --shell-2: #1A2129;
+    --shell-ink: #E7EBF0;
+    --shell-muted: #B9C2CC;
+    --ground: #11151A;
+    --surface: #11151A;
+    --sunk: #1A2129;
+    --band-strong: #222B35;
+    --raised: #161C22;
+    --rule: #29323D;
+    --rule-2: #56616E;
+    --ink: #E7EBF0;
+    --ink-2: #B9C2CC;
+    --ink-3: #8F99A5;
+    --over: #FF8A80;
+    --over-tint: #2E1A1A;
+    --warn: #E0B44D;
+    --income: #E7EBF0;
+    --income-tint: #1A2129;
+    --income-ink: #11151A;
+    --accent: #8DB3E2;
+    --accent-deep: #A9C6EA;
+    --accent-ink: #0D1620;
+    --accent-tint: #1B2A3B;
+    --card-shadow: none;
+    --card-shadow-hover: none;
+    --pill-shadow: none;
+    --menu-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    --sheet-shadow: 0 -8px 28px rgba(0, 0, 0, 0.6);
+    --g1: #8DB3E2;
+    --g2: #E0B44D;
+    --g3: #B49BE0;
+    --g4: #E58FB8;
+    --g5: #7CC3D4;
+    --g6: #C2AE93;
+    --g7: #A3B1C7;
+    --g8: #D79E7C;
   }
-}
-
-/* ---------- Layer 3: active ledger ---------- */
-:root[data-ledger="shared"] {
-  --line: var(--family);
-  --line-ink: var(--family-ink);
-  --line-tint: var(--family-tint);
 }
