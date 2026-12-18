@@ -25,7 +25,8 @@ html, body {
   min-height: 100%;
   background-color: var(--ground);
   color: var(--ink);
-  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums lining-nums;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

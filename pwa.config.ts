@@ -16,8 +16,8 @@ export const pwaOptions = {
     start_url: '/',
     display: 'standalone',
     lang: 'zh-Hant',
-    theme_color: '#23272D',
-    background_color: '#23272D',
+    theme_color: '#FFFFFF',
+    background_color: '#FFFFFF',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

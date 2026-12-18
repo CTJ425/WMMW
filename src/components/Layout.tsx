@@ -106,6 +106,7 @@ const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
       >
         <span className="sw" aria-hidden="true" />
         <span className="ledger-btn-name">{currentLedger?.name ?? '載入中...'}</span>
+        {currentLedger && currentLedger.kind !== 'personal' && <span className="ledger-tag" aria-hidden="true">共用</span>}
         <Icon name="down" size={14} />
       </button>
 
