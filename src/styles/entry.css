@@ -92,6 +92,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 6px 16px 10px;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
