@@ -123,6 +123,38 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Drill-down: a transparent hit area over each group's node and label. */
+.sk-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.sk-hit:focus-visible {
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+
+.sankey-drill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.sankey-drill b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.sankey-hint {
+  margin: 4px 12px 10px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sk-link {
     transition: none;

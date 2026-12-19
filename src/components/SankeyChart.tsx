@@ -11,6 +11,7 @@ import {
 } from '../lib/sankey';
 
 // 錢從哪來、流去哪: income categories → the period's money → expense groups and 結餘.
+// Tapping an expense group drills into it: that group straight to its categories, with 「← 全部」 back.
 // The exact numbers sit one disclosure below the picture (charts first, DESIGN.md).
 
 export interface FlowCategory {
@@ -70,12 +71,40 @@ export const SankeyChart: React.FC<SankeyChartProps> = ({ incomes, groups, overG
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useWidth(boxRef);
   const [focus, setFocus] = useState<string | null>(null);
+  const [drill, setDrill] = useState<string | null>(null);
+  const drilled = groups.find((g) => g.id === drill) ?? null;
+  const drillable = useMemo(() => new Set(groups.filter((g) => g.categories.length > 0).map((g) => g.id)), [groups]);
+  const openGroup = (id: string) => {
+    if (!drillable.has(id)) return;
+    setFocus(null);
+    setDrill(id);
+  };
 
   const totalIn = incomes.reduce((s, i) => s + i.amount, 0);
   const totalOut = groups.reduce((s, g) => s + g.amount, 0);
   const net = totalIn - totalOut;
 
   const sides = useMemo(() => {
+    if (drilled) {
+      return {
+        sources: [
+          {
+            id: drilled.id,
+            name: drilled.name,
+            amount: drilled.amount,
+            tone: overGroupIds?.has(drilled.id) ? ('over' as const) : ('plain' as const),
+          },
+        ],
+        targets: foldTail(
+          drilled.categories
+            .filter((c) => c.amount > 0)
+            .sort((a, b) => b.amount - a.amount)
+            .map((c) => ({ id: c.id, name: c.name, amount: c.amount })),
+          MAX_TARGETS,
+          '其他分類',
+        ),
+      };
+    }
     const src: FlowItem[] = foldTail(
       [...incomes].sort((a, b) => b.amount - a.amount).map((i) => ({ id: i.id, name: i.name, amount: i.amount })),
       MAX_SOURCES,
@@ -89,21 +118,35 @@ export const SankeyChart: React.FC<SankeyChartProps> = ({ incomes, groups, overG
       '其他支出',
     );
     return balanceFlows(src, tgt);
-  }, [incomes, groups, overGroupIds]);
+  }, [incomes, groups, overGroupIds, drilled]);
 
   const narrow = width > 0 && width < 560;
   const HEIGHT = narrow ? HEIGHT_NARROW : HEIGHT_WIDE;
   const padLeft = narrow ? 64 : 136;
   const padRight = narrow ? 84 : 176;
   const layout = useMemo(
-    () => layoutSankey(sides, { width, height: HEIGHT, nodeW: NODE_W, padLeft, padRight, gap: 8 }),
-    [sides, width, padLeft, padRight, HEIGHT],
+    () =>
+      layoutSankey(sides, {
+        width,
+        height: HEIGHT,
+        nodeW: NODE_W,
+        padLeft,
+        padRight,
+        gap: 8,
+        direct: Boolean(drilled),
+      }),
+    [sides, width, padLeft, padRight, HEIGHT, drilled],
   );
 
   const pct = (n: number) => (totalIn > 0 ? `${((n / totalIn) * 100).toFixed(1)}%` : '');
-  const summary =
-    `收入 ${formatAmount(totalIn)}，支出 ${formatAmount(totalOut)}，` +
-    (net >= 0 ? `結餘 ${formatAmount(net)}` : `動用存款 ${formatAmount(-net)}`);
+  const pctOfGroup = (n: number) =>
+    drilled && drilled.amount > 0 ? `${((n / drilled.amount) * 100).toFixed(1)}%` : '';
+  const summary = drilled
+    ? `「${drilled.name}」的分類：` +
+      sides.targets.map((t) => `${t.name} ${formatAmount(t.amount)}`).join('、')
+    : `收入 ${formatAmount(totalIn)}，支出 ${formatAmount(totalOut)}，` +
+      (net >= 0 ? `結餘 ${formatAmount(net)}` : `動用存款 ${formatAmount(-net)}`);
+  const canDrill = !drilled && layout?.right.some((n) => drillable.has(n.id));
 
   const labelGap = narrow ? 32 : 20;
   const leftYs = layout ? spreadLabels(layout.left, labelGap, HEIGHT) : [];
@@ -111,6 +154,16 @@ export const SankeyChart: React.FC<SankeyChartProps> = ({ incomes, groups, overG
 
   return (
     <div className="sankey">
+      {drilled && (
+        <div className="sankey-drill">
+          <button type="button" className="btn btn-sm" onClick={() => setDrill(null)}>
+            ← 全部
+          </button>
+          <span>
+            「{drilled.name}」的分類 <b className="num">{formatAmount(drilled.amount)}</b>
+          </span>
+        </div>
+      )}
       <div className="sankey-box" ref={boxRef}>
         {layout && (
           <svg
@@ -119,7 +172,7 @@ export const SankeyChart: React.FC<SankeyChartProps> = ({ incomes, groups, overG
             height={HEIGHT + PAD_Y * 2}
             viewBox={`0 ${-PAD_Y} ${width} ${HEIGHT + PAD_Y * 2}`}
             role="img"
-            aria-label={`錢從哪來、流去哪：${summary}`}
+            aria-label={drilled ? summary : `錢從哪來、流去哪：${summary}`}
             onPointerLeave={() => setFocus(null)}
           >
             {layout.links.map((l) => (
@@ -129,12 +182,15 @@ export const SankeyChart: React.FC<SankeyChartProps> = ({ incomes, groups, overG
                 className={LINK_CLASS[l.tone]}
                 style={focus && l.id !== `in-${focus}` && l.id !== `out-${focus}` ? { opacity: 0.3 } : undefined}
                 onPointerEnter={() => setFocus(l.id.replace(/^(in|out)-/, ''))}
+                onClick={drilled ? undefined : () => openGroup(l.id.replace(/^out-/, ''))}
               />
             ))}
             {layout.left.map((n) => (
               <rect key={n.id} x={layout.xLeft} y={n.y} width={NODE_W} height={Math.max(n.h, 1)} fill={NODE_FILL[n.tone]} />
             ))}
-            <rect x={layout.mid.x} y={layout.mid.y} width={NODE_W} height={layout.mid.h} fill="var(--ink)" />
+            {layout.mid && (
+              <rect x={layout.mid.x} y={layout.mid.y} width={NODE_W} height={layout.mid.h} fill="var(--ink)" />
+            )}
             {layout.right.map((n) => (
               <rect key={n.id} x={layout.xRight} y={n.y} width={NODE_W} height={Math.max(n.h, 1)} fill={NODE_FILL[n.tone]} />
             ))}
@@ -164,13 +220,40 @@ export const SankeyChart: React.FC<SankeyChartProps> = ({ incomes, groups, overG
               ) : (
                 <text key={n.id} className={cls} x={x} y={rightYs[i]} dy="0.35em">
                   {n.name}
-                  <tspan className="sk-value" dx="8">{formatAmount(n.amount)}・{pct(n.amount)}</tspan>
+                  <tspan className="sk-value" dx="8">
+                    {formatAmount(n.amount)}・{drilled ? pctOfGroup(n.amount) : pct(n.amount)}
+                  </tspan>
                 </text>
               );
             })}
+            {!drilled &&
+              layout.right.map((n, i) =>
+                drillable.has(n.id) ? (
+                  <rect
+                    key={`hit-${n.id}`}
+                    className="sk-hit"
+                    x={layout.xRight - 4}
+                    y={Math.min(n.y, rightYs[i] - 18)}
+                    width={width - layout.xRight + 4}
+                    height={Math.max(n.h, 36)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`看「${n.name}」的分類`}
+                    onClick={() => openGroup(n.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openGroup(n.id);
+                      }
+                    }}
+                    onPointerEnter={() => setFocus(n.id)}
+                  />
+                ) : null,
+              )}
           </svg>
         )}
       </div>
+      {canDrill && <p className="sankey-hint">點右側的群組，看它的分類</p>}
 
       <details className="chart-more">
         <summary>看明細</summary>
