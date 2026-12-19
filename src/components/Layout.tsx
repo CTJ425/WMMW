@@ -359,6 +359,23 @@ export const Layout: React.FC = () => {
     document.documentElement.dataset.ledger = ledgerKind;
   }, [ledgerKind]);
 
+  // iOS pans the document to keep a focused field above the keyboard and may leave
+  // it panned after the keyboard closes. The shell is fixed, so nothing should ever
+  // be scrolled at the document level: put it back once no field holds focus.
+  useEffect(() => {
+    const onFocusOut = () => {
+      window.setTimeout(() => {
+        const el = document.activeElement;
+        const editing =
+          el instanceof HTMLElement &&
+          (el.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName));
+        if (!editing && (window.scrollX || window.scrollY)) window.scrollTo(0, 0);
+      }, 0);
+    };
+    document.addEventListener('focusout', onFocusOut);
+    return () => document.removeEventListener('focusout', onFocusOut);
+  }, []);
+
   const ledgerError = ledgersErrObj instanceof Error ? ledgersErrObj.message : null;
 
   const outletContext = {

@@ -2,7 +2,8 @@ import React from 'react';
 import type { AmountKey } from '../lib/amountExpr';
 import { Icon } from './Icon';
 
-// 4×4 keypad, docs/UI-SPEC.md §5.3.
+// 4×4 keypad, docs/UI-SPEC.md §5.3. When `action` is given it takes the `=` cell
+// (on 記帳 it is the save key; the amount is evaluated on save anyway).
 const KEYS: { key: AmountKey; label: string; name?: string; op?: boolean }[] = [
   { key: '7', label: '7' },
   { key: '8', label: '8' },
@@ -22,9 +23,12 @@ const KEYS: { key: AmountKey; label: string; name?: string; op?: boolean }[] = [
   { key: '=', label: '=', op: true },
 ];
 
-export const Keypad: React.FC<{ onKey: (key: AmountKey) => void }> = ({ onKey }) => (
+export const Keypad: React.FC<{ onKey: (key: AmountKey) => void; action?: React.ReactNode }> = ({
+  onKey,
+  action,
+}) => (
   <div className="keypad" role="group" aria-label="數字鍵盤">
-    {KEYS.map(({ key, label, name, op }) => (
+    {(action ? KEYS.filter((k) => k.key !== '=') : KEYS).map(({ key, label, name, op }) => (
       <button
         key={key}
         type="button"
@@ -35,5 +39,6 @@ export const Keypad: React.FC<{ onKey: (key: AmountKey) => void }> = ({ onKey })
         {key === 'back' ? <Icon name="back" /> : label}
       </button>
     ))}
+    {action}
   </div>
 );
