@@ -2,6 +2,7 @@
 
 .sheet {
   inset: auto 0 0;
+  bottom: calc(0px - var(--app-gap, 0px));
   width: 100%;
   max-width: 540px;
   max-height: 100dvh;
