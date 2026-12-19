@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanceFlows, foldTail, layoutSankey, spreadLabels } from './sankey';
+import { balanceFlows, foldTail, hitBands, layoutSankey, spreadLabels } from './sankey';
 
 const sum = (xs: { amount: number }[]) => xs.reduce((s, x) => s + x.amount, 0);
 
@@ -88,5 +88,22 @@ describe('spreadLabels', () => {
     expect(ys[1] - ys[0]).toBeGreaterThanOrEqual(30);
     expect(ys[2] - ys[1]).toBeGreaterThanOrEqual(30);
     expect(ys[2]).toBeLessThanOrEqual(85);
+  });
+});
+
+describe('hitBands', () => {
+  const node = (y: number, h: number) => ({ id: `n${y}`, name: '', amount: h, tone: 'plain' as const, y, h });
+
+  it('covers both the node and its label, even when the label was pushed away', () => {
+    const [band] = hitBands([node(10, 4)], [60], { above: 16, below: 20 }, 300);
+    expect(band.top).toBeLessThanOrEqual(10);
+    expect(band.bottom).toBeGreaterThanOrEqual(80);
+  });
+
+  it('never lets two bands overlap, and stays inside the chart', () => {
+    const bands = hitBands([node(0, 40), node(44, 4), node(52, 4)], [20, 50, 80], { above: 16, below: 20 }, 90);
+    for (let i = 1; i < bands.length; i++) expect(bands[i].top).toBeGreaterThanOrEqual(bands[i - 1].bottom);
+    expect(bands[0].top).toBeGreaterThanOrEqual(0);
+    expect(bands.at(-1)!.bottom).toBeLessThanOrEqual(90);
   });
 });

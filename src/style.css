@@ -15,7 +15,7 @@
 
 html {
   scroll-padding-top: 72px;
-  scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(72px + var(--safe-bottom));
 }
 
 html, body {

@@ -29,7 +29,6 @@ export const UpdatePrompt: React.FC = () => {
 
   return (
     <div className="toast" role="status">
-      <span className="sw" aria-hidden="true" />
       <span className="toast-text">有新版本</span>
       <button type="button" onClick={() => void updateServiceWorker(true)}>
         更新

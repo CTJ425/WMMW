@@ -95,6 +95,17 @@ describe('Layout navigation', () => {
   });
 });
 
+describe('Layout wordmark', () => {
+  it('gives screen readers the name as one phrase, not split at the bold initials', () => {
+    const { container } = renderLayout();
+    const name = container.querySelector('.wordmark-name');
+    expect(name).toHaveTextContent('Where My Money Went');
+    const visual = name?.querySelector('[aria-hidden="true"]');
+    expect(visual?.querySelectorAll('b')).toHaveLength(4);
+    expect(name?.querySelector('.vh')?.textContent).toBe('Where My Money Went');
+  });
+});
+
 describe('Layout ledger switcher', () => {
   it('shows the current ledger and marks the root as personal (S1-4)', async () => {
     renderLayout();
@@ -123,7 +134,8 @@ describe('Layout ledger switcher', () => {
     const { user, menu } = await openTopbarMenu();
     await user.click(within(menu).getByRole('menuitemradio', { name: /家庭/ }));
     expect(screen.queryByRole('menu')).toBeNull();
-    const button = topbar().getByRole('button', { name: '家庭' });
+    // The 「共用」 tag is the only cue that a ledger is shared; screen readers hear it too.
+    const button = topbar().getByRole('button', { name: '家庭 共用' });
     expect(document.documentElement.dataset.ledger).toBe('shared');
     expect(localStorage.getItem('active-ledger-id')).toBe('l-family');
     expect(button).toHaveFocus();
@@ -160,7 +172,7 @@ describe('Layout ledger switcher', () => {
   it('restores the stored ledger on load (S1-10)', async () => {
     localStorage.setItem('active-ledger-id', 'l-family');
     renderLayout();
-    expect(await topbar().findByRole('button', { name: '家庭' })).toBeInTheDocument();
+    expect(await topbar().findByRole('button', { name: '家庭 共用' })).toBeInTheDocument();
     expect(document.documentElement.dataset.ledger).toBe('shared');
   });
 

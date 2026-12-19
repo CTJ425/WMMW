@@ -6,7 +6,7 @@ import { useLedger } from '../components/ledgerContext';
 import { MonthHeatmap } from '../components/MonthHeatmap';
 import { SankeyChart, type FlowCategory, type FlowGroup } from '../components/SankeyChart';
 import { SpendingBarChart } from '../components/SpendingBarChart';
-import { WaterfallChart, type WaterfallStep } from '../components/WaterfallChart';
+import { WaterfallChart } from '../components/WaterfallChart';
 import {
   fetchCategories,
   fetchEffectiveBudgets,
@@ -15,14 +15,15 @@ import {
   fetchTransactionsRange,
 } from '../lib/api';
 import { loadErrorText } from '../lib/errors';
-import { formatAmount, toLocalDateStr } from '../lib/format';
+import { formatAmount, formatSigned, toLocalDateStr } from '../lib/format';
+import { monthSteps } from '../lib/waterfall';
 import {
   getPeriodWindow,
   shiftAnchorDate,
   type PeriodGranularity,
 } from '../lib/period';
 import { sumTotals } from '../lib/totals';
-import type { BudgetRow, PeriodSeriesPoint, PeriodSummaryItem, TransactionWithDetails } from '../lib/types';
+import type { BudgetRow, PeriodSummaryItem, TransactionWithDetails } from '../lib/types';
 
 // 統計: one statement page per 日 / 週 / 月 / 年 period — totals closed by a double rule, the budget ledger,
 // where the money went (Sankey), when it was spent (heatmap / bars) and, for a year, how the balance built up.
@@ -142,18 +143,6 @@ function overBudgetGroups(budgets: BudgetRow[], groups: FlowGroup[]): Set<string
   );
 }
 
-/** A year's months as waterfall steps: each month's net, up to the latest month with data. */
-function monthSteps(series: PeriodSeriesPoint[]): WaterfallStep[] {
-  return [...series]
-    .sort((a, b) => a.bucket_date.localeCompare(b.bucket_date))
-    .map((p) => ({
-      key: p.bucket_date,
-      label: `${Number(p.bucket_date.slice(5, 7))} 月`,
-      value: p.income_total - p.expense_total,
-    }));
-}
-
-const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatAmount(Math.abs(n))}`;
 
 function totalsFromSummary(items: PeriodSummaryItem[]) {
   let expense = 0;
@@ -337,7 +326,7 @@ export const Month: React.FC = () => {
         <section className="stmt-totals" aria-label="期間收支總覽">
           <div className="stmt-totals-lead">
             <span className="stmt-totals-label">結餘</span>
-            <b className={`stmt-totals-hero num${totals.net < 0 ? ' over' : ''}`}>{signed(totals.net)}</b>
+            <b className={`stmt-totals-hero num${totals.net < 0 ? ' over' : ''}`}>{formatSigned(totals.net)}</b>
             <span className="stmt-totals-note num">
               {savingsRate !== null ? `儲蓄率 ${savingsRate.toFixed(1)}%・收入減支出` : '收入減支出'}
             </span>
@@ -380,7 +369,12 @@ export const Month: React.FC = () => {
         ) : totals.income === 0 && totals.expense === 0 ? (
           <div className="empty-box">這個期間還沒有收支</div>
         ) : (
-          <SankeyChart incomes={incomes} groups={spendByGroup} overGroupIds={overGroupIds} />
+          <SankeyChart
+            key={`${granularity}:${period.start}`}
+            incomes={incomes}
+            groups={spendByGroup}
+            overGroupIds={overGroupIds}
+          />
         )}
       </section>
 

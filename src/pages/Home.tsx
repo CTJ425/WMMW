@@ -448,7 +448,6 @@ export const Home: React.FC = () => {
 
       {toast && (
         <div className="toast" role="status">
-          <span className="sw" aria-hidden="true" />
           <span className="toast-text">{toast.message}</span>
           {toast.undoId && (
             <button

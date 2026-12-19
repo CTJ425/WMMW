@@ -17,6 +17,10 @@ export const formatAmount = (num: number): string => {
   return num.toLocaleString('en-US');
 };
 
+/** A net amount with its sign: +1,200 / −5 (U+2212) / 0. */
+export const formatSigned = (n: number) =>
+  `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatAmount(Math.abs(n))}`;
+
 export const toLocalDateStr = (d: Date): string => {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');

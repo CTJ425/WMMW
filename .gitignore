@@ -25,3 +25,7 @@ Thumbs.db
 
 # Locally generated SQL that contains personal data (admin email); apply by hand, never commit
 supabase/local/
+
+# Playwright
+playwright-report/
+test-results/

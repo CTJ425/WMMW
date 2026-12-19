@@ -2,7 +2,6 @@
 
 .sheet {
   inset: auto 0 0;
-  bottom: calc(0px - var(--app-gap, 0px));
   width: 100%;
   max-width: 540px;
   max-height: 100dvh;
@@ -23,7 +22,7 @@
 }
 
 .sheet-inner {
-  padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 20px calc(22px + var(--safe-bottom));
 }
 
 .sheet .grab {

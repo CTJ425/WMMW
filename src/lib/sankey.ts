@@ -39,7 +39,8 @@ export interface FlowSides {
   targets: FlowItem[];
 }
 
-const OTHER_ID = '__other';
+/** Id of the item that `foldTail` folds the tail into. */
+export const OTHER_ID = '__other';
 
 /** Keeps the largest `max - 1` items and folds the rest into one 其他 item. */
 export function foldTail(items: FlowItem[], max: number, otherName = '其他'): FlowItem[] {
@@ -143,4 +144,28 @@ export function spreadLabels(nodes: FlowNode[], minGap: number, height: number):
     for (let i = ys.length - 2; i >= 0; i--) ys[i] = Math.min(ys[i], ys[i + 1] - minGap);
   }
   return ys;
+}
+
+/**
+ * Tap targets for one column: each band spans its node and its label (`above`/`below` the label
+ * centre), clamped to the chart and split at the midpoint where neighbours would overlap.
+ */
+export function hitBands(
+  nodes: FlowNode[],
+  labelYs: number[],
+  label: { above: number; below: number },
+  height: number,
+): { top: number; bottom: number }[] {
+  const bands = nodes.map((n, i) => ({
+    top: Math.max(0, Math.min(n.y, labelYs[i] - label.above)),
+    bottom: Math.min(height, Math.max(n.y + n.h, labelYs[i] + label.below)),
+  }));
+  for (let i = 1; i < bands.length; i++) {
+    if (bands[i].top < bands[i - 1].bottom) {
+      const mid = (bands[i].top + bands[i - 1].bottom) / 2;
+      bands[i - 1].bottom = mid;
+      bands[i].top = mid;
+    }
+  }
+  return bands;
 }

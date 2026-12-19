@@ -104,9 +104,8 @@ const LedgerSwitcher: React.FC<LedgerSwitcherProps> = ({
         disabled={ledgers.length === 0}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <span className="sw" aria-hidden="true" />
         <span className="ledger-btn-name">{currentLedger?.name ?? '載入中...'}</span>
-        {currentLedger && currentLedger.kind !== 'personal' && <span className="ledger-tag" aria-hidden="true">共用</span>}
+        {currentLedger && currentLedger.kind !== 'personal' && <span className="ledger-tag">共用</span>}
         <Icon name="down" size={14} />
       </button>
 
@@ -404,11 +403,15 @@ export const Layout: React.FC = () => {
           <div className="wordmark">
             <img src="/icon.svg" alt="" className="brand-mark" width={24} height={24} />
             <span className="wordmark-name">
-              <span>
-                <b>W</b>here <b>M</b>y
-              </span>
-              <span>
-                <b>M</b>oney <b>W</b>ent
+              <span className="vh">Where My Money Went</span>
+              {/* Bold initials spell WMMW; hidden from screen readers, which would split the words. */}
+              <span className="wordmark-lines" aria-hidden="true">
+                <span>
+                  <b>W</b>here <b>M</b>y
+                </span>
+                <span>
+                  <b>M</b>oney <b>W</b>ent
+                </span>
               </span>
             </span>
           </div>

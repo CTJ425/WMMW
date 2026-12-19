@@ -1,12 +1,13 @@
-// iOS home-screen apps (viewport-fit=cover, black-translucent status bar) draw on the
-// whole screen, but WebKit sizes the layout viewport one status bar (~50pt) short:
-// innerHeight, 100dvh and `position: fixed; bottom: 0` all stop above the home
-// indicator and leave a blank band. In that mode the app owns the full screen, so
-// size the shell from the screen instead. Sets on <html>:
-//   --app-h    full height for `.app`
-//   --app-gap  how far that reaches past the layout viewport (for bottom-pinned layers)
-// Only for iOS standalone (`navigator.standalone`), and only when the window spans
-// the screen's width (not iPad Split View); everything else keeps the CSS fallbacks.
+// iOS home-screen apps (viewport-fit=cover, black-translucent status bar) can get a layout
+// viewport one status bar (~50pt) shorter than the screen. WebKit clips everything to that
+// viewport, so a taller shell is cut off (tried in 0.7.2) and the strip under it cannot be
+// painted. The viewport then already ends above the home indicator, so reserving
+// env(safe-area-inset-bottom) as well doubles the blank band. In that case set
+// --safe-bottom to 0 on <html>; otherwise leave the CSS default (the inset).
+// Only for iOS standalone (`navigator.standalone`) and a window as wide as the screen
+// (not iPad Split View).
+
+const SHORT_BY = 20;
 
 const isIosStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -21,14 +22,12 @@ export function trackStandaloneHeight() {
     const short = Math.min(screen.width, screen.height);
     const screenW = landscape ? long : short;
     const screenH = landscape ? short : long;
-    if (Math.abs(window.innerWidth - screenW) > 1) {
-      root.style.removeProperty('--app-h');
-      root.style.removeProperty('--app-gap');
-      return;
+    const fullWidth = Math.abs(window.innerWidth - screenW) <= 1;
+    if (fullWidth && screenH - window.innerHeight >= SHORT_BY) {
+      root.style.setProperty('--safe-bottom', '0px');
+    } else {
+      root.style.removeProperty('--safe-bottom');
     }
-    const height = Math.max(window.innerHeight, screenH);
-    root.style.setProperty('--app-h', `${height}px`);
-    root.style.setProperty('--app-gap', `${height - window.innerHeight}px`);
   };
 
   update();
