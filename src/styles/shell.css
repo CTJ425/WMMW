@@ -8,6 +8,9 @@
      closes, which left a blank band under the tab bar. */
   position: fixed;
   inset: 0;
+  /* iOS standalone only: the layout viewport is a status bar short, see
+     src/lib/standaloneHeight.ts. With top and height set, bottom is ignored. */
+  height: var(--app-h, auto);
   overflow: hidden;
   background: var(--ground);
 }
@@ -505,7 +508,7 @@
   position: fixed;
   left: 14px;
   right: 14px;
-  bottom: calc(70px + env(safe-area-inset-bottom));
+  bottom: calc(70px + env(safe-area-inset-bottom) - var(--app-gap, 0px));
   z-index: 50;
   max-width: 440px;
   margin: 0 auto;
