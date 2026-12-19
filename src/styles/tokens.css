@@ -13,6 +13,8 @@
   color-scheme: light dark;
 
   --shell: #FFFFFF;
+  /* Behind the iOS status bar (black-translucent draws white glyphs): dark in both themes. */
+  --status-strip: #16191D;
   --shell-2: #EFF3F7;
   --shell-ink: #16191D;
   --shell-muted: #444D58;
@@ -84,6 +86,7 @@
   color-scheme: dark;
 
   --shell: #11151A;
+  --status-strip: #11151A;
   --shell-2: #1A2129;
   --shell-ink: #E7EBF0;
   --shell-muted: #B9C2CC;
@@ -128,6 +131,7 @@
     color-scheme: dark;
 
     --shell: #11151A;
+  --status-strip: #11151A;
     --shell-2: #1A2129;
     --shell-ink: #E7EBF0;
     --shell-muted: #B9C2CC;

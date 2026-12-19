@@ -403,7 +403,14 @@ export const Layout: React.FC = () => {
         <div className="topbar-left">
           <div className="wordmark">
             <img src="/icon.svg" alt="" className="brand-mark" width={24} height={24} />
-            <span>個人記帳</span>
+            <span className="wordmark-name">
+              <span>
+                <b>W</b>here <b>M</b>y
+              </span>
+              <span>
+                <b>M</b>oney <b>W</b>ent
+              </span>
+            </span>
           </div>
           <nav className="topbar-nav" aria-label="側欄導覽">
             <NavLinks className="topbar-link" iconSize={16} />

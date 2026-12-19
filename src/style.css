@@ -138,3 +138,13 @@ button:disabled {
     font-size: 16px !important;
   }
 }
+
+/* With the app shell mounted only its inner panes scroll. The document itself must
+   never scroll or rubber-band: in an iOS PWA that makes WebKit re-measure the
+   viewport mid-gesture and the whole layout jumps by the status-bar height. */
+html:has(.app),
+html:has(.app) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}

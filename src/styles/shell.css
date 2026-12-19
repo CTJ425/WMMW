@@ -8,6 +8,7 @@
      closes, which left a blank band under the tab bar. */
   position: fixed;
   inset: 0;
+  overflow: hidden;
   background: var(--ground);
 }
 
@@ -22,7 +23,10 @@
   min-height: 56px;
   padding: env(safe-area-inset-top) 14px 0 14px;
   box-sizing: content-box;
-  background: var(--shell);
+  background: linear-gradient(
+    var(--status-strip) 0 env(safe-area-inset-top),
+    var(--shell) env(safe-area-inset-top)
+  );
   color: var(--shell-ink);
   border-bottom: 1px solid var(--rule);
 }
@@ -44,6 +48,22 @@
   letter-spacing: 0.01em;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.wordmark-name {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* The initials spell WMMW. */
+.wordmark-name b {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .brand-mark {
@@ -322,6 +342,7 @@
   overflow: auto;
   min-height: 0;
   background: var(--ground);
+  overscroll-behavior: contain;
 }
 
 /* ---------- Mobile bottom tab bar ---------- */
@@ -390,8 +411,9 @@
     gap: 10px;
   }
 
-  .wordmark {
-    font-size: 17px;
+  .wordmark-name {
+    font-size: 12px;
+    letter-spacing: -0.02em;
   }
 
   .topbar-nav {
