@@ -353,7 +353,8 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+  /* The home indicator needs ~22pt clear, not the whole 34pt inset plus padding. */
+  padding: 5px 8px max(5px, calc(env(safe-area-inset-bottom) - 12px));
   background: var(--shell);
   border-top: 1px solid var(--rule);
 }
