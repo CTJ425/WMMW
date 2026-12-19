@@ -193,6 +193,33 @@ describe('Month (統計)', () => {
     expect(fetchPeriodSeries).toHaveBeenLastCalledWith('l-personal', '2026-01-01', '2026-12-31', 'month');
   });
 
+  it('closes a Sankey drill-down when the period changes', async () => {
+    class Wide {
+      constructor(private cb: ResizeObserverCallback) {}
+      observe() {
+        this.cb([{ contentRect: { width: 800 } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal('ResizeObserver', Wide);
+    try {
+      const user = renderPage();
+      // Visit 年 once so both periods are cached and switching does not remount the chart.
+      await distribution().findByRole('button', { name: '看「餐食」的分類' });
+      await user.click(screen.getByRole('button', { name: '年' }));
+      await distribution().findByRole('button', { name: '看「餐食」的分類' });
+      await user.click(screen.getByRole('button', { name: '月' }));
+      await user.click(await distribution().findByRole('button', { name: '看「餐食」的分類' }));
+      expect(distribution().getByRole('button', { name: '← 全部' })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: '年' }));
+      await waitFor(() => expect(distribution().getByRole('img', { name: /^錢從哪來、流去哪：/ })).toBeInTheDocument());
+      expect(distribution().queryByRole('button', { name: '← 全部' })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('moves every panel to the previous month', async () => {
     const user = renderPage();
     await user.click(screen.getByRole('button', { name: '上個月' }));

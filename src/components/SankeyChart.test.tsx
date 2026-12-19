@@ -4,11 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { SankeyChart, type FlowGroup } from './SankeyChart';
 
-// jsdom has no layout: report a fixed width so the chart draws.
+// jsdom has no layout: report a fixed width so the chart draws (360 = phone, two-line labels).
+let chartWidth = 360;
 class FixedWidthObserver {
   constructor(private cb: ResizeObserverCallback) {}
   observe() {
-    this.cb([{ contentRect: { width: 360 } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+    this.cb([{ contentRect: { width: chartWidth } } as ResizeObserverEntry], this as unknown as ResizeObserver);
   }
   disconnect() {}
   unobserve() {}
@@ -27,14 +28,17 @@ const groups: FlowGroup[] = [
   { id: 'g-fun', name: '娛樂', amount: 100, categories: [{ id: 'c-game', name: '點數', amount: 100 }] },
 ];
 
-const renderChart = () =>
+const renderChart = (g: FlowGroup[] = groups, incomes = [{ id: 'c-pay', name: '月薪', amount: 1000 }]) =>
   render(
     <MemoryRouter>
-      <SankeyChart incomes={[{ id: 'c-pay', name: '月薪', amount: 1000 }]} groups={groups} />
+      <SankeyChart incomes={incomes} groups={g} />
     </MemoryRouter>,
   );
 
-beforeEach(() => vi.stubGlobal('ResizeObserver', FixedWidthObserver));
+beforeEach(() => {
+  chartWidth = 360;
+  vi.stubGlobal('ResizeObserver', FixedWidthObserver);
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe('SankeyChart drill-down', () => {
@@ -57,5 +61,35 @@ describe('SankeyChart drill-down', () => {
     screen.getByRole('button', { name: '看「娛樂」的分類' }).focus();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('img', { name: '「娛樂」的分類：點數 100' })).toBeInTheDocument();
+  });
+
+  it('keeps the drill-down buttons outside the chart image so screen readers reach them', () => {
+    renderChart();
+    const button = screen.getByRole('button', { name: '看「餐食」的分類' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.closest('[role="img"]')).toBeNull();
+  });
+
+  it('opens 其他支出 into the groups folded into it', async () => {
+    const user = userEvent.setup();
+    const many: FlowGroup[] = Array.from({ length: 8 }, (_, i) => ({
+      id: `g${i}`,
+      name: `群組${i}`,
+      amount: 800 - i * 50,
+      categories: [{ id: `c${i}`, name: `分類${i}`, amount: 800 - i * 50 }],
+    }));
+    renderChart(many, [{ id: 'c-pay', name: '月薪', amount: 10000 }]);
+    await user.click(screen.getByRole('button', { name: '看「其他支出」的分類' }));
+    expect(screen.getByRole('img', { name: '「其他支出」的分類：群組6 500、群組7 450' })).toBeInTheDocument();
+  });
+});
+
+describe('SankeyChart labels', () => {
+  it('drops the 「・%」 part when there is no income to compare with', () => {
+    chartWidth = 800;
+    const { container } = renderChart(groups, []);
+    const values = [...container.querySelectorAll('.sk-value')].map((v) => v.textContent ?? '');
+    expect(values.length).toBeGreaterThan(0);
+    expect(values.some((v) => v.endsWith('・'))).toBe(false);
   });
 });

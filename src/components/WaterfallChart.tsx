@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatAmount } from '../lib/format';
+import { formatSigned } from '../lib/format';
 
 // 結餘怎麼累積: one row per step (a month's net), floating from the running total before it to the
 // one after it, closed by a total row under a double rule. Rows are HTML, so labels never shrink
@@ -16,7 +16,6 @@ interface WaterfallChartProps {
   totalLabel: string;
 }
 
-const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatAmount(Math.abs(n))}`;
 
 export const WaterfallChart: React.FC<WaterfallChartProps> = ({ steps, totalLabel }) => {
   let running = 0;
@@ -31,7 +30,7 @@ export const WaterfallChart: React.FC<WaterfallChartProps> = ({ steps, totalLabe
   const span = hi - lo || 1;
   const pos = (v: number) => ((v - lo) / span) * 100;
 
-  const label = `收支瀑布圖：${rows.map((r) => `${r.label} ${signed(r.value)}`).join('、')}、${totalLabel} ${signed(total)}`;
+  const label = `收支瀑布圖：${rows.map((r) => `${r.label} ${formatSigned(r.value)}`).join('、')}、${totalLabel} ${formatSigned(total)}`;
 
   return (
     <div className="wf" role="img" aria-label={label}>
@@ -48,7 +47,7 @@ export const WaterfallChart: React.FC<WaterfallChartProps> = ({ steps, totalLabe
                 style={{ left: `${pos(a)}%`, width: `${Math.max(pos(b) - pos(a), 0.6)}%` }}
               />
             </span>
-            <span className={`wf-value num${r.value < 0 ? ' over' : ''}`}>{signed(r.value)}</span>
+            <span className={`wf-value num${r.value < 0 ? ' over' : ''}`}>{formatSigned(r.value)}</span>
           </div>
         );
       })}
@@ -61,7 +60,7 @@ export const WaterfallChart: React.FC<WaterfallChartProps> = ({ steps, totalLabe
             style={{ left: `${pos(Math.min(0, total))}%`, width: `${Math.max(Math.abs(pos(total) - pos(0)), 0.6)}%` }}
           />
         </span>
-        <span className={`wf-value num${total < 0 ? ' over' : ''}`}>{signed(total)}</span>
+        <span className={`wf-value num${total < 0 ? ' over' : ''}`}>{formatSigned(total)}</span>
       </div>
     </div>
   );

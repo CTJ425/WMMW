@@ -50,9 +50,12 @@
   white-space: nowrap;
 }
 
-.wordmark-name {
+.wordmark-lines {
   display: flex;
   flex-direction: column;
+}
+
+.wordmark-name {
   color: var(--ink-2);
   font-size: 11px;
   font-weight: 500;
@@ -139,10 +142,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ledger-btn .sw {
-  display: none;
 }
 
 /* Shared ledgers are told apart by a printed tag, not a colour. */
@@ -363,17 +362,13 @@
   justify-content: center;
   gap: 2px;
   height: 48px;
-  border-radius: var(--r);
+  border-top: 2px solid transparent;
+  border-radius: 0;
   color: var(--ink-3);
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
-}
-
-.tab {
-  border-top: 2px solid transparent;
-  border-radius: 0;
+  transition: color 0.14s var(--ease);
 }
 
 .tab[aria-current="page"] {
@@ -412,11 +407,6 @@
     gap: 10px;
   }
 
-  .wordmark-name {
-    font-size: 12px;
-    letter-spacing: -0.02em;
-  }
-
   .topbar-nav {
     display: inline-flex;
     align-self: stretch;
@@ -434,7 +424,7 @@
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    transition: background-color 0.14s var(--ease), color 0.14s var(--ease), box-shadow 0.14s var(--ease);
+    transition: color 0.14s var(--ease), border-color 0.14s var(--ease);
   }
 
   .topbar-link:hover {
@@ -492,7 +482,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ledger-btn,
-  .ledger-btn .sw,
   .topbar-link,
   .tab,
   .theme-toggle,
@@ -520,10 +509,6 @@
   border-radius: var(--r-card);
   box-shadow: var(--menu-shadow);
   animation: toast-up 0.22s var(--ease);
-}
-
-.toast .sw {
-  display: none;
 }
 
 .toast-text {
