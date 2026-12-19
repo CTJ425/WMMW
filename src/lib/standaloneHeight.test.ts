@@ -12,27 +12,31 @@ const root = document.documentElement.style;
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  root.removeProperty('--app-h');
-  root.removeProperty('--app-gap');
+  root.removeProperty('--safe-bottom');
 });
 
 describe('trackStandaloneHeight', () => {
-  it('sizes the shell to the screen in an iOS home-screen app', () => {
+  it('drops the home-indicator room when the iOS viewport is already short', () => {
     setWindow(true, [375, 762], [375, 812]);
     trackStandaloneHeight();
-    expect(root.getPropertyValue('--app-h')).toBe('812px');
-    expect(root.getPropertyValue('--app-gap')).toBe('50px');
+    expect(root.getPropertyValue('--safe-bottom')).toBe('0px');
+  });
+
+  it('keeps the inset when the viewport reaches the bottom of the screen', () => {
+    setWindow(true, [375, 812], [375, 812]);
+    trackStandaloneHeight();
+    expect(root.getPropertyValue('--safe-bottom')).toBe('');
   });
 
   it('does nothing in the browser', () => {
     setWindow(false, [375, 762], [375, 812]);
     trackStandaloneHeight();
-    expect(root.getPropertyValue('--app-h')).toBe('');
+    expect(root.getPropertyValue('--safe-bottom')).toBe('');
   });
 
   it('leaves a window narrower than the screen alone (iPad Split View)', () => {
     setWindow(true, [507, 1000], [1024, 1366]);
     trackStandaloneHeight();
-    expect(root.getPropertyValue('--app-h')).toBe('');
+    expect(root.getPropertyValue('--safe-bottom')).toBe('');
   });
 });

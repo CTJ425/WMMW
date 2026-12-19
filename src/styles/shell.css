@@ -8,9 +8,6 @@
      closes, which left a blank band under the tab bar. */
   position: fixed;
   inset: 0;
-  /* iOS standalone only: the layout viewport is a status bar short, see
-     src/lib/standaloneHeight.ts. With top and height set, bottom is ignored. */
-  height: var(--app-h, auto);
   overflow: hidden;
   background: var(--ground);
 }
@@ -354,7 +351,7 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   /* The home indicator needs ~22pt clear, not the whole 34pt inset plus padding. */
-  padding: 5px 8px max(5px, calc(env(safe-area-inset-bottom) - 12px));
+  padding: 5px 8px max(5px, calc(var(--safe-bottom) - 12px));
   background: var(--shell);
   border-top: 1px solid var(--rule);
 }
@@ -509,7 +506,7 @@
   position: fixed;
   left: 14px;
   right: 14px;
-  bottom: calc(70px + env(safe-area-inset-bottom) - var(--app-gap, 0px));
+  bottom: calc(70px + var(--safe-bottom));
   z-index: 50;
   max-width: 440px;
   margin: 0 auto;
