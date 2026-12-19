@@ -1,6 +1,7 @@
 // Layout for the 錢從哪來、流去哪 Sankey: sources → one middle node (the period's money) → targets.
 // The ledger never records which income paid for which expense, so no link joins a source to a target
-// directly; everything passes through the middle node.
+// directly; everything passes through the middle node. The drill-down view (one expense group → its
+// categories) has a single source, so it is laid out with `direct` and no middle node.
 
 export type FlowTone = 'plain' | 'keep' | 'over' | 'draw';
 
@@ -26,7 +27,8 @@ export interface FlowLink {
 export interface SankeyLayout {
   left: FlowNode[];
   right: FlowNode[];
-  mid: { x: number; y: number; h: number };
+  /** The period's money; null in a `direct` layout. */
+  mid: { x: number; y: number; h: number } | null;
   xLeft: number;
   xRight: number;
   links: FlowLink[];
@@ -73,7 +75,16 @@ function ribbon(xa: number, ya: number, xb: number, yb: number, h: number): stri
 
 export function layoutSankey(
   sides: FlowSides,
-  opts: { width: number; height: number; nodeW: number; padLeft: number; padRight: number; gap: number },
+  opts: {
+    width: number;
+    height: number;
+    nodeW: number;
+    padLeft: number;
+    padRight: number;
+    gap: number;
+    /** One source straight to its targets, without the middle node. */
+    direct?: boolean;
+  },
 ): SankeyLayout | null {
   const { sources, targets } = sides;
   const total = sources.reduce((s, i) => s + i.amount, 0);
@@ -98,9 +109,17 @@ export function layoutSankey(
   const right = column(targets);
   const xLeft = padLeft;
   const xRight = width - padRight - nodeW;
-  const mid = { x: (xLeft + xRight) / 2, y: (height - total * k) / 2, h: total * k };
-
   const links: FlowLink[] = [];
+  if (opts.direct && left.length === 1) {
+    let from = left[0].y;
+    for (const n of right) {
+      links.push({ id: `out-${n.id}`, tone: n.tone, d: ribbon(xLeft + nodeW, from, xRight, n.y, n.h) });
+      from += n.h;
+    }
+    return { left, right, mid: null, xLeft, xRight, links };
+  }
+
+  const mid = { x: (xLeft + xRight) / 2, y: (height - total * k) / 2, h: total * k };
   let off = mid.y;
   for (const n of left) {
     links.push({ id: `in-${n.id}`, tone: n.tone, d: ribbon(xLeft + nodeW, n.y, mid.x, off, n.h) });

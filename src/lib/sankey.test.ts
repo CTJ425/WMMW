@@ -38,6 +38,21 @@ describe('foldTail', () => {
   });
 });
 
+describe('layoutSankey direct (drill-down)', () => {
+  it('links one group straight to its categories without a middle node', () => {
+    const layout = layoutSankey(
+      {
+        sources: [{ id: 'food', name: '餐食', amount: 500 }],
+        targets: [{ id: 'lunch', name: '午餐', amount: 300 }, { id: 'tea', name: '飲料', amount: 200 }],
+      },
+      { width: 400, height: 200, nodeW: 10, padLeft: 60, padRight: 80, gap: 8, direct: true },
+    )!;
+    expect(layout.mid).toBeNull();
+    expect(layout.links.map((l) => l.id)).toEqual(['out-lunch', 'out-tea']);
+    expect(layout.links[0].d.startsWith('M70,')).toBe(true);
+  });
+});
+
 describe('layoutSankey', () => {
   const sides = balanceFlows(
     [{ id: 'pay', name: '薪資', amount: 600 }, { id: 'bonus', name: '獎金', amount: 400 }],
@@ -47,8 +62,8 @@ describe('layoutSankey', () => {
 
   it('gives both columns and the middle node the same total height', () => {
     const height = (ns: { h: number }[]) => ns.reduce((s, n) => s + n.h, 0);
-    expect(height(layout.left)).toBeCloseTo(layout.mid.h);
-    expect(height(layout.right)).toBeCloseTo(layout.mid.h);
+    expect(height(layout.left)).toBeCloseTo(layout.mid!.h);
+    expect(height(layout.right)).toBeCloseTo(layout.mid!.h);
     expect(layout.left[0].h / layout.left[1].h).toBeCloseTo(1.5);
   });
 
