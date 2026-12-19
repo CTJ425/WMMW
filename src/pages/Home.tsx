@@ -393,18 +393,25 @@ export const Home: React.FC = () => {
           </label>
         </div>
 
-        <Keypad onKey={(key) => setExpr((prev) => press(prev, key))} />
+        {submitError && (
+          <p className="form-error entry-submit-error" role="alert">
+            {submitError}
+          </p>
+        )}
 
-        <div className="save-wrap">
-          {submitError && (
-            <p className="form-error" role="alert">
-              {submitError}
-            </p>
-          )}
-          <button type="submit" className="btn primary save" disabled={!canSave}>
-            記入 {ledgerName}
-          </button>
-        </div>
+        <Keypad
+          onKey={(key) => setExpr((prev) => press(prev, key))}
+          action={
+            <button
+              type="submit"
+              className="go"
+              aria-label={`記入 ${ledgerName}`}
+              disabled={!canSave}
+            >
+              記入
+            </button>
+          }
+        />
       </form>
 
       <div className="overview">

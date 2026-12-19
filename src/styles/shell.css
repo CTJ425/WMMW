@@ -3,7 +3,11 @@
 .app {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  height: 100dvh;
+  /* Pinned to the screen edges instead of height: 100dvh. iOS PWAs pan the page
+     when the keyboard opens and do not always pan back or re-measure dvh after it
+     closes, which left a blank band under the tab bar. */
+  position: fixed;
+  inset: 0;
   background: var(--ground);
 }
 
