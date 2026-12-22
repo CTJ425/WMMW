@@ -242,6 +242,11 @@ table.ledger {
   margin-left: 8px;
 }
 
+.tag-link {
+  color: var(--line);
+  font-weight: 600;
+}
+
 .drill-link {
   margin-left: 10px;
   color: var(--line);

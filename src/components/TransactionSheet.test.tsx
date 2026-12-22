@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TransactionSheet } from './TransactionSheet';
-import { deleteTransaction, fetchCategories, updateTransaction } from '../lib/api';
-import { makeLedger, makeTx, renderWithProviders } from '../test/fixtures';
+import { deleteTransaction, fetchCategories, fetchTags, updateTransaction } from '../lib/api';
+import { makeLedger, makeTag, makeTx, renderWithProviders } from '../test/fixtures';
 import type { CategoryGroup, CategoryWithGroup } from '../lib/types';
 
 vi.mock('../lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api')>()),
   fetchCategories: vi.fn(),
+  fetchTags: vi.fn(),
   updateTransaction: vi.fn(),
   deleteTransaction: vi.fn(),
 }));
@@ -38,8 +39,11 @@ const familyCats = [cat('c-groc', '買菜', familyFood)];
 
 const tx = makeTx({ id: 't-1', amount: 1200, note: '便當', occurred_on: '2026-11-27' });
 
+const tags = [makeTag(), makeTag({ id: 'tag-old', name: '舊旅行', archived_at: '2026-01-01' })];
+
 function setup(overrides: { transaction?: typeof tx; ledgers?: typeof personal[] } = {}) {
   vi.mocked(fetchCategories).mockImplementation(async (id) => (id === 'l-family' ? familyCats : personalCats));
+  vi.mocked(fetchTags).mockImplementation(async (id) => (id === 'l-family' ? [] : tags));
   vi.mocked(updateTransaction).mockResolvedValue();
   vi.mocked(deleteTransaction).mockResolvedValue();
   const onClose = vi.fn();
@@ -97,6 +101,7 @@ describe('TransactionSheet', () => {
       amount: 85,
       occurred_on: '2026-11-27',
       note: '回家',
+      tag_id: null,
     });
   });
 
@@ -125,6 +130,37 @@ describe('TransactionSheet', () => {
       't-1',
       expect.objectContaining({ ledger_id: 'l-family', category_id: 'c-groc' }),
     );
+  });
+
+  it('changes and removes the tag', async () => {
+    const { onClose, user } = setup();
+    await waitFor(() => expect(categorySelect()).toHaveDisplayValue('餐食 · 午餐'));
+    const tag = await screen.findByRole('combobox', { name: '標籤' });
+    expect(tag).toHaveDisplayValue('無標籤');
+    expect(within(tag).queryByRole('option', { name: /舊旅行/ })).not.toBeInTheDocument();
+    await user.selectOptions(tag, '東京旅行');
+    await user.click(screen.getByRole('button', { name: '儲存變更' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(updateTransaction).toHaveBeenCalledWith('t-1', expect.objectContaining({ tag_id: 'tag-tokyo' }));
+  });
+
+  it('keeps an archived tag that is in use, and drops it when the ledger changes', async () => {
+    const { user } = setup({ transaction: { ...tx, tag_id: 'tag-old', tag_name: '舊旅行' } });
+    const tag = await screen.findByRole('combobox', { name: '標籤' });
+    await waitFor(() => expect(tag).toHaveDisplayValue('舊旅行（已封存）'));
+    await user.selectOptions(screen.getByRole('combobox', { name: '帳本' }), '家庭（共用）');
+    await user.selectOptions(categorySelect(), await screen.findByRole('option', { name: '家用餐食 · 買菜' }));
+    await user.click(screen.getByRole('button', { name: '儲存變更' }));
+    await waitFor(() =>
+      expect(updateTransaction).toHaveBeenCalledWith('t-1', expect.objectContaining({ ledger_id: 'l-family', tag_id: null })),
+    );
+  });
+
+  it('has no tag field in a ledger without tags', async () => {
+    vi.mocked(fetchTags).mockResolvedValue([]);
+    setup({ ledgers: [family], transaction: { ...tx, ledger_id: 'l-family', category_id: 'c-groc' } });
+    await waitFor(() => expect(categorySelect()).toHaveDisplayValue('家用餐食 · 買菜'));
+    expect(screen.queryByRole('combobox', { name: '標籤' })).not.toBeInTheDocument();
   });
 
   it('has no ledger field with a single ledger (B5)', () => {

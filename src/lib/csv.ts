@@ -11,7 +11,7 @@ function escapeCsvCell(value: string | number | null | undefined): string {
 }
 
 export function buildTransactionsCsv(rows: TransactionWithDetails[]): string {
-  const header = ['日期', '類型', '群組', '分類', '金額', '備註', '記錄者', '週期性'];
+  const header = ['日期', '類型', '群組', '分類', '金額', '備註', '記錄者', '週期性', '標籤'];
   const lines = [header.map(escapeCsvCell).join(',')];
 
   for (const tx of rows) {
@@ -25,6 +25,7 @@ export function buildTransactionsCsv(rows: TransactionWithDetails[]): string {
         tx.note ?? '',
         tx.creator_name ?? '',
         tx.recurring_rule_id ? '是' : '否',
+        tx.tag_name ?? '',
       ]
         .map(escapeCsvCell)
         .join(','),

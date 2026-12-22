@@ -197,6 +197,26 @@
   height: 38px;
 }
 
+/* The tag field appears only when the ledger has tags; the note gives up the width. */
+.meta-row:has(.tag-field) {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.tag-field svg.i {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.tag-field.on svg.i {
+  color: var(--line);
+}
+
+.tag-field select {
+  /* No native arrow: four characters of the name fit on a 390px phone. */
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
 .date-field {
   cursor: pointer;
   white-space: nowrap;

@@ -9,15 +9,17 @@ import {
   deleteTransaction,
   fetchCategories,
   fetchEffectiveBudgets,
+  fetchTags,
   fetchTransactionsRange,
 } from '../lib/api';
-import { makeLedger, makeTx, renderWithProviders } from '../test/fixtures';
+import { makeLedger, makeTag, makeTx, renderWithProviders } from '../test/fixtures';
 import type { LedgerOutletContext } from '../components/ledgerContext';
 import type {
   BudgetRow,
   CategoryGroup,
   CategoryWithGroup,
   Ledger,
+  Tag,
   TransactionRow,
   TransactionWithDetails,
 } from '../lib/types';
@@ -27,6 +29,7 @@ vi.mock('../lib/api', async (importOriginal) => ({
   fetchCategories: vi.fn(),
   fetchTransactionsRange: vi.fn(),
   fetchEffectiveBudgets: vi.fn(),
+  fetchTags: vi.fn(),
   createTransaction: vi.fn(),
   deleteTransaction: vi.fn(),
 }));
@@ -111,6 +114,7 @@ function savedRow(overrides: Partial<TransactionRow> = {}): TransactionRow {
     note: null,
     created_by: 'u-self',
     recurring_rule_id: null,
+    tag_id: null,
     created_at: '2026-11-28T05:00:00Z',
     updated_at: '2026-11-28T05:00:00Z',
     ...overrides,
@@ -124,6 +128,7 @@ interface Setup {
   transactions?: TransactionWithDetails[];
   categories?: CategoryWithGroup[];
   isOffline?: boolean;
+  tags?: Tag[];
 }
 
 const LedgerHost = ({ isOffline }: { isOffline: boolean }) => {
@@ -151,8 +156,10 @@ function renderHome({
   transactions = monthTxs,
   categories: cats = categories,
   isOffline = false,
+  tags = [],
 }: Setup = {}) {
   vi.mocked(fetchCategories).mockResolvedValue(cats);
+  vi.mocked(fetchTags).mockResolvedValue(tags);
   vi.mocked(fetchTransactionsRange).mockResolvedValue(transactions);
   vi.mocked(fetchEffectiveBudgets).mockResolvedValue(budgets);
   return renderWithProviders(
@@ -294,6 +301,7 @@ describe('Home saving', () => {
       occurred_on: '2026-11-28',
       note: '早餐店',
       created_by: 'u-self',
+      tag_id: null,
     });
     expect(await screen.findByText('已記入個人帳本：午餐 185')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '復原' })).toBeInTheDocument();
@@ -383,5 +391,68 @@ describe('Home desktop overview', () => {
       expect(rows.map((r) => r.textContent?.slice(0, 2))).toEqual(['交通', '娛樂', '餐食']);
     });
     expect(within(budgets).getByRole('link', { name: '看本月全部' })).toHaveAttribute('href', '/month');
+  });
+});
+
+describe('Home tag', () => {
+  const tokyo = makeTag({ start_on: '2026-11-27', end_on: '2026-11-30' });
+  const reno = makeTag({ id: 'tag-reno', name: '裝潢' });
+  const tagSelect = () => screen.findByRole('combobox', { name: '標籤' });
+
+  async function enter(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(await screen.findByRole('button', { name: '午餐' }));
+    await pressKeys(user, ['8']);
+  }
+
+  it('shows no tag field while the ledger has no active tag', async () => {
+    renderHome({ tags: [makeTag({ archived_at: '2026-01-01' })] });
+    await screen.findByRole('button', { name: '午餐' });
+    expect(screen.queryByRole('combobox', { name: '標籤' })).not.toBeInTheDocument();
+  });
+
+  it('applies the tag whose dates cover the entry, and saves it', async () => {
+    const user = userEvent.setup();
+    vi.mocked(createTransaction).mockResolvedValue(savedRow({ tag_id: tokyo.id }));
+    renderHome({ tags: [tokyo, reno] });
+    expect(await tagSelect()).toHaveDisplayValue('東京旅行');
+    await enter(user);
+    await user.click(saveButton());
+    await vi.waitFor(() =>
+      expect(createTransaction).toHaveBeenCalledWith(expect.objectContaining({ tag_id: tokyo.id })),
+    );
+    expect(await screen.findByText(/^已記入個人帳本：午餐 185（東京旅行）$/)).toBeInTheDocument();
+  });
+
+  it('follows the date until a tag is picked by hand', async () => {
+    const user = userEvent.setup();
+    renderHome({ tags: [tokyo, reno] });
+    const select = await tagSelect();
+    fireEvent.change(screen.getByLabelText('日期'), { target: { value: '2026-11-10' } });
+    expect(select).toHaveDisplayValue('無標籤');
+    await user.selectOptions(select, '裝潢');
+    fireEvent.change(screen.getByLabelText('日期'), { target: { value: '2026-11-28' } });
+    expect(select).toHaveDisplayValue('裝潢');
+  });
+
+  it('can be cleared for one entry and comes back for the next', async () => {
+    const user = userEvent.setup();
+    vi.mocked(createTransaction).mockResolvedValue(savedRow());
+    renderHome({ tags: [tokyo] });
+    const select = await tagSelect();
+    await user.selectOptions(select, '無標籤');
+    await enter(user);
+    await user.click(saveButton());
+    await vi.waitFor(() =>
+      expect(createTransaction).toHaveBeenLastCalledWith(expect.objectContaining({ tag_id: null })),
+    );
+    await vi.waitFor(() => expect(select).toHaveDisplayValue('東京旅行'));
+  });
+
+  it('does not apply a tag to income by itself', async () => {
+    const user = userEvent.setup();
+    renderHome({ tags: [tokyo] });
+    const select = await tagSelect();
+    await user.click(screen.getByRole('button', { name: '收入' }));
+    expect(select).toHaveDisplayValue('無標籤');
   });
 });

@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { vi } from 'vitest';
 import { AuthContext, type AuthContextType } from '../auth/context';
-import type { Ledger, TransactionWithDetails } from '../lib/types';
+import type { Ledger, Tag, TransactionWithDetails } from '../lib/types';
 
 const fakeSession = {
   access_token: 'test-token',
@@ -70,6 +70,19 @@ export function mockQuery<T>(result: { data: T; error: { message: string } | nul
   return query;
 }
 
+export function makeTag(overrides: Partial<Tag> = {}): Tag {
+  return {
+    id: 'tag-tokyo',
+    ledger_id: 'l-personal',
+    name: '東京旅行',
+    start_on: null,
+    end_on: null,
+    archived_at: null,
+    created_at: '2026-11-01T00:00:00Z',
+    ...overrides,
+  };
+}
+
 export function makeTx(overrides: Partial<TransactionWithDetails> = {}): TransactionWithDetails {
   return {
     id: 't-1',
@@ -80,6 +93,7 @@ export function makeTx(overrides: Partial<TransactionWithDetails> = {}): Transac
     note: null,
     created_by: 'u-self',
     recurring_rule_id: null,
+    tag_id: null,
     created_at: '2026-11-28T04:00:00Z',
     updated_at: '2026-11-28T04:00:00Z',
     category_name: '午餐',
@@ -88,6 +102,7 @@ export function makeTx(overrides: Partial<TransactionWithDetails> = {}): Transac
     group_color: 'g1',
     kind: 'expense',
     creator_name: null,
+    tag_name: null,
     ...overrides,
   };
 }

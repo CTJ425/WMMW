@@ -36,6 +36,7 @@ Confirmed for v1 (see `docs/SPEC.md` for detail):
 - Ledgers: one personal ledger per person; shared ledgers with owner and members. Everything (categories, budgets, charts, transactions) is scoped to the current ledger.
 - Income and expense transactions with amount, category, date, optional note; edit and delete.
 - Two-level, fully user-defined categories (group → category), per ledger; archive instead of delete.
+- Tags: at most one optional tag per transaction (a trip, a project), per ledger, with optional dates that preselect it for expenses. Tagged transactions stay in every period total and budget; the tag's page adds them up across months.
 - Monthly budgets on the whole ledger, a group, or a category.
 - Recurring items that generate transactions automatically.
 - Charts: pie and line, by week / month / year, drawn as SVG.
@@ -45,7 +46,7 @@ Out of v1: payment methods / money accounts, multiple currencies, receipt photos
 
 Technical constraints: React + TypeScript + Vite, plain CSS (no UI library), Supabase (Postgres, Auth, RLS), Cloudflare Pages. Initial JS under 200 KB gzip.
 
-Terminology: 帳本 (ledger), 個人帳本 / 共用帳本, 群組 (category group), 分類 (category), 交易 (transaction), 預算 (budget), 週期性項目 (recurring item), 白名單 (whitelist).
+Terminology: 帳本 (ledger), 個人帳本 / 共用帳本, 群組 (category group), 分類 (category), 標籤 (tag), 交易 (transaction), 預算 (budget), 週期性項目 (recurring item), 白名單 (whitelist).
 
 ## Brand Commitments
 

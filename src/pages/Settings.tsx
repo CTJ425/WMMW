@@ -11,6 +11,7 @@ import {
   fetchCategoryGroups,
   fetchEffectiveBudgets,
   fetchRecurringRules,
+  fetchTags,
 } from '../lib/api';
 import { buildTransactionsCsv, downloadCsvFile } from '../lib/csv';
 import { loadErrorText } from '../lib/errors';
@@ -90,6 +91,12 @@ export const Settings: React.FC = () => {
     enabled: Boolean(ledgerId),
   });
 
+  const { data: tags } = useQuery({
+    queryKey: ['tags', ledgerId],
+    queryFn: () => fetchTags(ledgerId),
+    enabled: Boolean(ledgerId),
+  });
+
   const { data: allowedEmails } = useQuery({
     queryKey: ['allowed_emails'],
     queryFn: fetchAllowedEmails,
@@ -151,11 +158,18 @@ export const Settings: React.FC = () => {
         <h2>目前帳本：{currentLedger?.name ?? '載入中...'}</h2>
         <div className="panel">
           <NavRow
-            icon="tag"
+            icon="list"
             label="分類"
             sub="群組與分類、顏色、封存"
             val={activeGroupCount !== null ? `${activeGroupCount} 個群組` : undefined}
             to="/settings/categories"
+          />
+          <NavRow
+            icon="tag"
+            label="標籤"
+            sub="旅行、專案的花費合計"
+            val={tags ? `${tags.filter((t) => !t.archived_at).length} 個` : undefined}
+            to="/settings/tags"
           />
           <NavRow
             icon="target"

@@ -55,6 +55,28 @@ function renderPage({
   return userEvent.setup();
 }
 
+describe('Transactions tag filter', () => {
+  it('narrows the list to a tag while the month totals stay whole', async () => {
+    const user = renderPage({
+      transactions: [
+        makeTx({ id: 't1', category_name: '午餐', amount: 120, tag_id: 'tokyo', tag_name: '東京旅行' }),
+        makeTx({ id: 't2', category_name: '捷運', amount: 65, ...move }),
+      ],
+    });
+    await waitFor(() => expect(txButtons()).toHaveLength(2));
+    expect(txButtons()[0]).toHaveTextContent('東京旅行');
+    await user.selectOptions(screen.getByRole('combobox', { name: '標籤篩選' }), '東京旅行');
+    expect(txButtons()).toHaveLength(1);
+    expect(totals().getByText('185')).toBeInTheDocument();
+  });
+
+  it('is absent in a month without tags', async () => {
+    renderPage();
+    await waitFor(() => expect(txButtons()).toHaveLength(3));
+    expect(screen.queryByRole('combobox', { name: '標籤篩選' })).not.toBeInTheDocument();
+  });
+});
+
 const totals = () => within(screen.getByRole('group', { name: '月份合計' }));
 const txButtons = () => screen.queryAllByRole('button', { name: /午餐|捷運|月薪/ });
 

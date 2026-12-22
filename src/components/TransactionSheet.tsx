@@ -1,9 +1,10 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Icon } from './Icon';
-import { deleteTransaction, fetchCategories, updateTransaction } from '../lib/api';
+import { deleteTransaction, fetchCategories, fetchTags, updateTransaction } from '../lib/api';
 import { isNetworkError } from '../lib/errors';
 import { formatAmount, getGroupCssVar } from '../lib/format';
+import { selectableTags } from '../lib/tags';
 import type { CategoryWithGroup, Ledger, TransactionWithDetails } from '../lib/types';
 
 // Edit sheet (docs/UI-SPEC.md §10): bottom sheet on phones, centred dialog on desktop.
@@ -37,6 +38,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
   const [digits, setDigits] = useState(String(transaction.amount));
   const [occurredOn, setOccurredOn] = useState(transaction.occurred_on);
   const [note, setNote] = useState(transaction.note ?? '');
+  const [tagId, setTagId] = useState(transaction.tag_id ?? '');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -49,6 +51,12 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
     queryKey: ['categories', ledgerId],
     queryFn: () => fetchCategories(ledgerId),
   });
+
+  const { data: tags = [] } = useQuery({
+    queryKey: ['tags', ledgerId],
+    queryFn: () => fetchTags(ledgerId),
+  });
+  const tagOptions = selectableTags(tags, tagId);
 
   // Active categories, plus the current one even if archived so the select can show it.
   const options = categories.filter(
@@ -75,6 +83,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
         amount,
         occurred_on: occurredOn,
         note,
+        tag_id: tagId || null,
       }),
     onSuccess: () => {
       invalidateMoney();
@@ -171,6 +180,7 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
                   onChange={(e) => {
                     setLedgerId(e.target.value);
                     setCategoryId('');
+                    setTagId('');
                   }}
                 >
                   {ledgers.map((l) => (
@@ -237,6 +247,23 @@ export const TransactionSheet: React.FC<TransactionSheetProps> = ({
               />
             </span>
           </label>
+
+          {tagOptions.length > 0 && (
+            <label className="sheet-label">
+              標籤
+              <span className="field">
+                <select value={tagId} onChange={(e) => setTagId(e.target.value)}>
+                  <option value="">無標籤</option>
+                  {tagOptions.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                      {t.archived_at ? '（已封存）' : ''}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            </label>
+          )}
         </div>
 
         {errorMsg && (

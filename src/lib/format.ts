@@ -21,6 +21,10 @@ export const formatAmount = (num: number): string => {
 export const formatSigned = (n: number) =>
   `${n > 0 ? '+' : n < 0 ? '−' : ''}${formatAmount(Math.abs(n))}`;
 
+/** Part of a whole as a percentage, e.g. 69.2%. */
+export const formatShare = (part: number, whole: number): string =>
+  whole > 0 ? `${((part / whole) * 100).toFixed(1)}%` : '';
+
 export const toLocalDateStr = (d: Date): string => {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
