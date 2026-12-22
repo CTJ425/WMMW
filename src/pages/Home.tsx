@@ -14,6 +14,7 @@ import {
   deleteTransaction,
   fetchCategories,
   fetchEffectiveBudgets,
+  fetchTags,
   fetchTransactionsRange,
 } from '../lib/api';
 import { evaluate, formatExpr, hasOperator, press, type AmountKey } from '../lib/amountExpr';
@@ -25,6 +26,7 @@ import {
   getMonthStartStr,
   toLocalDateStr,
 } from '../lib/format';
+import { defaultTagId, selectableTags } from '../lib/tags';
 import type {
   CategoryWithGroup,
   EntryKind,
@@ -90,6 +92,8 @@ export const Home: React.FC = () => {
   const [categoryId, setCategoryId] = useState('');
   const [date, setDate] = useState(() => toLocalDateStr(new Date()));
   const [note, setNote] = useState('');
+  /** null: follow the date (`defaultTagId`); '' or an id: picked by hand for this entry. */
+  const [pickedTagId, setPickedTagId] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [newTxId, setNewTxId] = useState<string | null>(null);
@@ -108,6 +112,15 @@ export const Home: React.FC = () => {
     enabled: Boolean(ledgerId),
   });
 
+  const { data: tags = [] } = useQuery({
+    queryKey: ['tags', ledgerId],
+    queryFn: () => fetchTags(ledgerId!),
+    enabled: Boolean(ledgerId),
+  });
+  const activeTags = selectableTags(tags, '');
+  // Income (a salary landing mid-trip) is only tagged by hand.
+  const tagId = pickedTagId ?? (kind === 'expense' ? defaultTagId(tags, date) : '');
+
   const { data: monthTransactions, isLoading: loadingTransactions } = useQuery({
     queryKey: transactionsKey,
     queryFn: () => fetchTransactionsRange(ledgerId!, monthStart, monthEnd),
@@ -120,9 +133,10 @@ export const Home: React.FC = () => {
     enabled: Boolean(ledgerId),
   });
 
-  // A different ledger has different categories.
+  // A different ledger has different categories and tags.
   useEffect(() => {
     setCategoryId('');
+    setPickedTagId(null);
   }, [ledgerId]);
 
   // Physical keyboard (UI-SPEC §5.3, plan E6).
@@ -172,6 +186,7 @@ export const Home: React.FC = () => {
     mutationFn: (input: Parameters<typeof createTransaction>[0]) => createTransaction(input),
     onSuccess: (row: TransactionRow, input) => {
       const category = categories.find((c) => c.id === input.category_id);
+      const tagName = tags.find((t) => t.id === row.tag_id)?.name ?? null;
       if (category && row.occurred_on >= monthStart && row.occurred_on <= monthEnd) {
         const detailed: TransactionWithDetails = {
           ...row,
@@ -181,6 +196,7 @@ export const Home: React.FC = () => {
           group_color: category.group.color,
           kind: category.group.kind,
           creator_name: null,
+          tag_name: tagName,
         };
         queryClient.setQueryData<TransactionWithDetails[]>(transactionsKey, (old) =>
           [detailed, ...(old ?? [])].sort(byNewest),
@@ -190,10 +206,11 @@ export const Home: React.FC = () => {
       setExpr('');
       setCategoryId('');
       setNote('');
+      setPickedTagId(null);
       setSubmitError(null);
       setNewTxId(row.id);
       setToast({
-        message: `已記入${currentLedger?.name ?? ''}：${category?.name ?? ''} ${formatAmount(row.amount)}`,
+        message: `已記入${currentLedger?.name ?? ''}：${category?.name ?? ''} ${formatAmount(row.amount)}${tagName ? `（${tagName}）` : ''}`,
         undoId: row.id,
         durationMs: TOAST_MS,
       });
@@ -240,6 +257,7 @@ export const Home: React.FC = () => {
       occurred_on: date,
       note: note || null,
       created_by: user.id,
+      tag_id: tagId || null,
     });
   };
 
@@ -391,6 +409,19 @@ export const Home: React.FC = () => {
               onChange={(e) => setNote(e.target.value)}
             />
           </label>
+          {activeTags.length > 0 && (
+            <label className={`field tag-field${tagId ? ' on' : ''}`}>
+              <Icon name="tag" />
+              <select aria-label="標籤" value={tagId} onChange={(e) => setPickedTagId(e.target.value)}>
+                <option value="">無標籤</option>
+                {activeTags.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
 
         {submitError && (

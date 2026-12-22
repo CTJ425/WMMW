@@ -64,6 +64,7 @@ export function createMockDb(): MockDb {
       note,
       created_by: by,
       recurring_rule_id: null,
+      tag_id: null,
       created_at: `${date}T12:00:00Z`,
       updated_at: `${date}T12:00:00Z`,
     });
@@ -83,6 +84,16 @@ export function createMockDb(): MockDb {
       add(L, 'gf0', 3600, d(3));
     }
 
+  // A trip on L1: the flight was paid in October, the rest during the trip.
+  const tags: Row[] = [
+    { id: 'tokyo', ledger_id: 'L1', name: '東京旅行', start_on: '2026-12-16', end_on: '2026-12-22', archived_at: null, created_at: '2026-10-01' },
+    { id: 'reno', ledger_id: 'L1', name: '客廳與廚房裝潢工程', start_on: null, end_on: null, archived_at: null, created_at: '2026-09-01' },
+  ];
+  add('L1', 'ge1', 12000, '2026-10-05', '機票');
+  tx[tx.length - 1].tag_id = 'tokyo';
+  add('L1', 'gb2', 800, '2026-12-17', '壽司');
+  tx[tx.length - 1].tag_id = 'tokyo';
+
   const budgets: Row[] = ['L1', 'L2'].flatMap((L) => [
     { id: `${L}b0`, ledger_id: L, group_id: null, category_id: null, amount: 62000, effective_from: '2026-01-01', created_at: '2026-01-01' },
     { id: `${L}b1`, ledger_id: L, group_id: `${L}gb`, category_id: null, amount: 9000, effective_from: '2026-01-01', created_at: '2026-01-01' },
@@ -97,6 +108,7 @@ export function createMockDb(): MockDb {
       categories: cats,
       transactions: tx,
       budgets,
+      tags,
       recurring_rules: [],
       allowed_emails: [],
     },
@@ -154,6 +166,19 @@ function rpc(db: MockDb, name: string, p: Record<string, string>): unknown {
     }
     return [...m.values()].sort((a, b) => a.bucket_date.localeCompare(b.bucket_date));
   }
+  if (name === 'get_tag_summary') {
+    const rows = tx.filter(
+      (t) => t.tag_id && t.ledger_id === p.p_ledger_id && (!p.p_start || String(t.occurred_on) >= p.p_start) && (!p.p_end || String(t.occurred_on) <= p.p_end),
+    );
+    return db.tables.tags
+      .map((g) => {
+        const own = rows.filter((t) => t.tag_id === g.id);
+        const sum = (kind: string) =>
+          own.filter((t) => grp.get(cat.get(t.category_id)!.group_id)!.kind === kind).reduce((s, t) => s + Number(t.amount), 0);
+        return { tag_id: g.id, tag_name: g.name, expense_total: sum('expense'), income_total: sum('income'), tx_count: own.length };
+      })
+      .filter((g) => g.tx_count > 0);
+  }
   if (name === 'is_admin') return true;
   return null;
 }
@@ -201,7 +226,7 @@ export async function openApp(page: Page, opts: { theme?: 'light' | 'dark'; init
           );
       } else if (method === 'POST') {
         const sent = JSON.parse(req.postData() || '{}');
-        const row: Row = { id: `new${db.writes.length}`, recurring_rule_id: null, created_at: '2026-12-18T13:40:00Z', updated_at: '2026-12-18T13:40:00Z', ...(Array.isArray(sent) ? sent[0] : sent) };
+        const row: Row = { id: `new${db.writes.length}`, recurring_rule_id: null, tag_id: null, archived_at: null, created_at: '2026-12-18T13:40:00Z', updated_at: '2026-12-18T13:40:00Z', ...(Array.isArray(sent) ? sent[0] : sent) };
         rows.push(row);
         db.writes.push(['POST', row]);
         body = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object') ? row : [row];

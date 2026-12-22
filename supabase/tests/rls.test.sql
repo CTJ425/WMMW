@@ -5,7 +5,7 @@ create extension if not exists pgtap;
 
 begin;
 
-select plan(20);
+select plan(31);
 
 -- Helper: switch PostgREST / Supabase auth context to a given user.
 create or replace function pg_temp.act_as(p_user_id uuid, p_email text)
@@ -234,6 +234,83 @@ select throws_ok(
   $$ select * from public.get_period_series(current_setting('app.test_shared_id')::uuid, '2026-11-01', '2026-11-30', 'month'); $$,
   null,
   'Outsider cannot call get_period_series on non-member ledger'
+);
+
+-- 21-31. Tags: ledger-scoped labels that never change period totals.
+reset role;
+do $$
+begin
+  perform set_config('app.test_personal_id',
+    (select id::text from public.ledgers where kind = 'personal' and created_by = '11111111-1111-1111-1111-111111111111'), true);
+end $$;
+select pg_temp.act_as('11111111-1111-1111-1111-111111111111', 'admin@test.local');
+
+insert into public.tags (id, ledger_id, name, start_on, end_on) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', current_setting('app.test_personal_id')::uuid, '個人標籤', null, null),
+  ('aaaaaaaa-0000-0000-0000-000000000002', current_setting('app.test_shared_id')::uuid, '東京旅行', '2026-11-27', '2026-11-30');
+
+select throws_ok(
+  $$ insert into public.tags (ledger_id, name, start_on) values (current_setting('app.test_shared_id')::uuid, '半個期間', '2026-11-01'); $$,
+  '23514', null, 'A tag needs both dates or neither'
+);
+
+select throws_ok(
+  $$ update public.transactions set tag_id = 'aaaaaaaa-0000-0000-0000-000000000001' where note = 'family-shared'; $$,
+  'P0001', null, 'A transaction cannot take a tag from another ledger'
+);
+
+update public.transactions set tag_id = 'aaaaaaaa-0000-0000-0000-000000000002' where note = 'family-shared';
+select is(
+  (select expense_total + income_total from public.get_tag_summary(current_setting('app.test_shared_id')::uuid)
+    where tag_id = 'aaaaaaaa-0000-0000-0000-000000000002'),
+  500::bigint, 'get_tag_summary totals a tag over all dates'
+);
+select is(
+  (select count(*)::int from public.get_tag_summary(current_setting('app.test_shared_id')::uuid, '2026-12-01', '2026-12-31')),
+  0, 'get_tag_summary respects the period'
+);
+select is(
+  (select sum(total_amount)::int from public.get_period_summary(current_setting('app.test_shared_id')::uuid, '2026-11-01', '2026-11-30')),
+  500, 'A tagged transaction still counts once in the period total'
+);
+
+-- Moving to another ledger drops the tag (also for clients that do not know about tags).
+insert into public.transactions (ledger_id, category_id, amount, occurred_on, note, created_by, tag_id)
+select c.ledger_id, c.id, 70, '2026-11-29', 'moved', '11111111-1111-1111-1111-111111111111'::uuid, 'aaaaaaaa-0000-0000-0000-000000000002'
+from public.categories c where c.ledger_id = current_setting('app.test_shared_id')::uuid limit 1;
+update public.transactions set
+  ledger_id = current_setting('app.test_personal_id')::uuid,
+  category_id = (select id from public.categories where ledger_id = current_setting('app.test_personal_id')::uuid limit 1)
+where note = 'moved';
+select is(
+  (select tag_id from public.transactions where note = 'moved'),
+  null::uuid, 'Moving a transaction to another ledger clears its tag'
+);
+
+reset role;
+select pg_temp.act_as('22222222-2222-2222-2222-222222222222', 'member@test.local');
+select results_eq(
+  $$ select name from public.tags $$, array['東京旅行'], 'Member sees shared tags but not another personal ledger''s'
+);
+
+reset role;
+select pg_temp.act_as('33333333-3333-3333-3333-333333333333', 'outsider@test.local');
+select is((select count(*)::int from public.tags), 0, 'Outsider sees no tags');
+select throws_ok(
+  $$ insert into public.tags (ledger_id, name) values (current_setting('app.test_shared_id')::uuid, '入侵'); $$,
+  '42501', null, 'Outsider cannot create a tag in a ledger they do not belong to'
+);
+select throws_ok(
+  $$ select * from public.get_tag_summary(current_setting('app.test_shared_id')::uuid); $$,
+  null, 'Outsider cannot call get_tag_summary on non-member ledger'
+);
+
+reset role;
+select pg_temp.act_as('11111111-1111-1111-1111-111111111111', 'admin@test.local');
+delete from public.tags where id = 'aaaaaaaa-0000-0000-0000-000000000002';
+select is(
+  (select count(*)::int from public.transactions where note = 'family-shared' and tag_id is null),
+  1, 'Deleting a tag keeps its transactions, untagged'
 );
 
 -- 20. Anon role has no permission to read transactions.

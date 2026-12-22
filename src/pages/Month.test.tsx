@@ -8,6 +8,7 @@ import {
   fetchEffectiveBudgets,
   fetchPeriodSeries,
   fetchPeriodSummary,
+  fetchTagSummary,
   fetchTransactionsRange,
 } from '../lib/api';
 import { sumTotals } from '../lib/totals';
@@ -21,6 +22,7 @@ vi.mock('../lib/api', async (importOriginal) => ({
   fetchEffectiveBudgets: vi.fn(),
   fetchPeriodSeries: vi.fn(),
   fetchPeriodSummary: vi.fn(),
+  fetchTagSummary: vi.fn(),
   fetchTransactionsRange: vi.fn(),
 }));
 
@@ -58,6 +60,11 @@ const summaryFixture: PeriodSummaryItem[] = [
   },
 ];
 
+const tagSummary = [
+  { tag_id: 'tokyo', tag_name: '東京旅行', expense_total: 900, income_total: 0, tx_count: 1 },
+  { tag_id: 'refund', tag_name: '退款', expense_total: 0, income_total: 50, tx_count: 1 },
+];
+
 const totalBudget: BudgetRow = {
   id: 'b-total',
   ledger_id: 'l-personal',
@@ -69,6 +76,7 @@ const totalBudget: BudgetRow = {
 };
 
 function renderPage({ seriesError = false } = {}) {
+  vi.mocked(fetchTagSummary).mockImplementation(async (_id, start) => (start === '2026-11-01' ? tagSummary : []));
   vi.mocked(fetchCategories).mockResolvedValue([]);
   vi.mocked(fetchEffectiveBudgets).mockResolvedValue([totalBudget]);
   vi.mocked(fetchTransactionsRange).mockImplementation(async (_id, start) =>
@@ -233,5 +241,24 @@ describe('Month (統計)', () => {
   it('reports a load failure at the top of the page', async () => {
     renderPage({ seriesError: true });
     expect(await screen.findByRole('alert')).toHaveTextContent('伺服器暫時無法連線');
+  });
+});
+
+describe('Month tag spending', () => {
+  it('splits the period spending into tags and the rest without changing the total', async () => {
+    renderPage();
+    const region = await screen.findByRole('region', { name: '標籤花費' });
+    await waitFor(() => expect(within(region).getByRole('row', { name: /東京旅行/ })).toHaveTextContent('900'));
+    expect(within(region).getByRole('row', { name: /未標籤/ })).toHaveTextContent('400');
+    expect(within(region).getByRole('row', { name: /支出合計/ })).toHaveTextContent('1,300');
+    expect(within(region).queryByText('退款')).not.toBeInTheDocument();
+    expect(within(region).getByRole('link', { name: '東京旅行' })).toHaveAttribute('href', '/month/tags/tokyo');
+  });
+
+  it('is absent when nothing in the period is tagged', async () => {
+    renderPage();
+    await screen.findByRole('region', { name: '標籤花費' });
+    await userEvent.click(screen.getByRole('button', { name: '上個月' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: '標籤花費' })).not.toBeInTheDocument());
   });
 });

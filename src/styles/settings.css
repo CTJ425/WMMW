@@ -438,3 +438,18 @@
   border-top: 1px solid var(--rule);
   background: var(--ground);
 }
+
+/* Tag rows: on phones the amount and buttons take their own line under the name and dates. */
+@media (max-width: 720px) {
+  .tag-item .sub-row-main {
+    flex-basis: 100%;
+  }
+
+  .tag-item .sub-row-acts {
+    width: 100%;
+  }
+
+  .tag-item .sub-amt {
+    margin-right: auto;
+  }
+}

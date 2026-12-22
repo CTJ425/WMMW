@@ -42,7 +42,7 @@ function daySummary(items: TransactionWithDetails[]): string {
 }
 
 function txMeta(tx: TransactionWithDetails, showCreator: boolean): string {
-  const parts = [tx.note, showCreator ? tx.creator_name : null, tx.recurring_rule_id ? '週期' : null];
+  const parts = [tx.note, showCreator ? tx.creator_name : null, tx.tag_name, tx.recurring_rule_id ? '週期' : null];
   return parts.filter(Boolean).join(' · ');
 }
 

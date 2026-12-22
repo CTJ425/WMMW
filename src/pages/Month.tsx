@@ -1,4 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { BudgetPanel } from '../components/BudgetPanel';
 import { Icon } from '../components/Icon';
@@ -12,10 +13,12 @@ import {
   fetchEffectiveBudgets,
   fetchPeriodSeries,
   fetchPeriodSummary,
+  fetchTagSummary,
   fetchTransactionsRange,
 } from '../lib/api';
 import { loadErrorText } from '../lib/errors';
-import { formatAmount, formatSigned, toLocalDateStr } from '../lib/format';
+import { formatAmount, formatShare, formatSigned, toLocalDateStr } from '../lib/format';
+import { groupFromTransactions } from '../lib/groupSpend';
 import { monthSteps } from '../lib/waterfall';
 import {
   getPeriodWindow,
@@ -34,50 +37,6 @@ const GRANULARITIES: [PeriodGranularity, string][] = [
   ['month', '月'],
   ['year', '年'],
 ];
-
-function groupFromTransactions(transactions: TransactionWithDetails[]): FlowGroup[] {
-  const groups = new Map<
-    string,
-    {
-      id: string;
-      name: string;
-      color: TransactionWithDetails['group_color'];
-      amount: number;
-      cats: Map<string, { id: string; name: string; amount: number; txCount: number }>;
-    }
-  >();
-
-  for (const tx of transactions) {
-    if (tx.kind !== 'expense' || tx.amount === 0) continue;
-    let g = groups.get(tx.group_id);
-    if (!g) {
-      g = { id: tx.group_id, name: tx.group_name, color: tx.group_color, amount: 0, cats: new Map() };
-      groups.set(tx.group_id, g);
-    }
-    g.amount += tx.amount;
-    const c = g.cats.get(tx.category_id);
-    if (c) {
-      c.amount += tx.amount;
-      c.txCount += 1;
-    } else {
-      g.cats.set(tx.category_id, {
-        id: tx.category_id,
-        name: tx.category_name,
-        amount: tx.amount,
-        txCount: 1,
-      });
-    }
-  }
-
-  return [...groups.values()]
-    .map((g) => ({
-      id: g.id,
-      name: g.name,
-      amount: g.amount,
-      categories: [...g.cats.values()].sort((a, b) => b.amount - a.amount),
-    }))
-    .sort((a, b) => b.amount - a.amount);
-}
 
 function groupFromSummary(items: PeriodSummaryItem[]): FlowGroup[] {
   const groups = new Map<
@@ -181,6 +140,7 @@ export const Month: React.FC = () => {
   const [granularity, setGranularity] = useState<PeriodGranularity>('month');
   const [anchor, setAnchor] = useState<Date>(() => new Date());
 
+  const tagHeadingId = useId();
   const flowHeadingId = useId();
   const chartHeadingId = useId();
   const waterfallHeadingId = useId();
@@ -230,6 +190,12 @@ export const Month: React.FC = () => {
     enabled: Boolean(ledgerId),
   });
 
+  const tagQuery = useQuery({
+    queryKey: ['charts', 'tags', ledgerId, period.start, period.end],
+    queryFn: () => fetchTagSummary(ledgerId!, period.start, period.end),
+    enabled: Boolean(ledgerId),
+  });
+
   const transactions = useMemo(() => transactionsQuery.data ?? [], [transactionsQuery.data]);
   const summaryItems = useMemo(() => summaryQuery.data ?? [], [summaryQuery.data]);
 
@@ -260,18 +226,24 @@ export const Month: React.FC = () => {
     [granularity, seriesQuery.data],
   );
 
+  const tagSpend = (tagQuery.data ?? []).filter((t) => t.expense_total > 0);
+  const untagged = totals.expense - tagSpend.reduce((sum, t) => sum + t.expense_total, 0);
+
   const savingsRate =
     totals.income > 0 ? ((totals.income - totals.expense) / totals.income) * 100 : null;
 
   const error =
     (isMonth ? transactionsQuery.error ?? budgetsQuery.error : summaryQuery.error) ??
-    seriesQuery.error;
+    seriesQuery.error ??
+    tagQuery.error;
   const what =
     transactionsQuery.error || summaryQuery.error
       ? '統計'
       : budgetsQuery.error
         ? '預算'
-        : '圖表';
+        : seriesQuery.error
+          ? '圖表'
+          : '標籤';
 
   return (
     <div className="page">
@@ -354,6 +326,50 @@ export const Month: React.FC = () => {
           categories={categories}
           loading={budgetsQuery.isLoading || transactionsQuery.isLoading}
         />
+      )}
+
+      {/* How much of the spending above belongs to a tag; the parts add up to 支出 */}
+      {!isLoadingStats && tagSpend.length > 0 && (
+        <section className="panel" aria-labelledby={tagHeadingId}>
+          <div className="panel-head">
+            <h2 className="sec" id={tagHeadingId}>
+              標籤花費
+            </h2>
+            <span className="aside">已包含在上方支出</span>
+          </div>
+          <table className="ledger">
+            <thead>
+              <tr>
+                <th scope="col">標籤</th>
+                <th scope="col">金額</th>
+                <th scope="col">佔支出</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tagSpend.map((t) => (
+                <tr key={t.tag_id}>
+                  <td>
+                    <Link to={`/month/tags/${t.tag_id}`} className="tag-link">
+                      {t.tag_name}
+                    </Link>
+                  </td>
+                  <td className="num">{formatAmount(t.expense_total)}</td>
+                  <td className="num">{formatShare(t.expense_total, totals.expense)}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>未標籤</td>
+                <td className="num">{formatAmount(untagged)}</td>
+                <td className="num">{formatShare(untagged, totals.expense)}</td>
+              </tr>
+              <tr className="is-total">
+                <td>支出合計</td>
+                <td className="num">{formatAmount(totals.expense)}</td>
+                <td />
+              </tr>
+            </tbody>
+          </table>
+        </section>
       )}
 
       {/* Where the money came from and went: Sankey, exact numbers one disclosure below */}

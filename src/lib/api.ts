@@ -15,6 +15,8 @@ import type {
   Profile,
   RecurringFrequency,
   RecurringRule,
+  Tag,
+  TagSummaryItem,
   TransactionRow,
   TransactionWithDetails,
 } from './types';
@@ -211,15 +213,97 @@ export async function updateCategory(
 }
 
 // ============================================================================
+// Tags
+// ============================================================================
+
+export async function fetchTags(ledgerId: string): Promise<Tag[]> {
+  const { data, error } = await supabase
+    .from('tags')
+    .select('*')
+    .eq('ledger_id', ledgerId)
+    .order('created_at', { ascending: false });
+  return assertOk(data, error) as Tag[];
+}
+
+export async function createTag(
+  input: Pick<Tag, 'ledger_id' | 'name' | 'start_on' | 'end_on'>,
+): Promise<void> {
+  const { error } = await supabase.from('tags').insert({ ...input, name: input.name.trim() });
+  if (error) throw new Error(error.message);
+}
+
+export async function updateTag(
+  id: string,
+  patch: Partial<Pick<Tag, 'name' | 'start_on' | 'end_on' | 'archived_at'>>,
+): Promise<void> {
+  const { error } = await supabase.from('tags').update(patch).eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteTag(id: string): Promise<void> {
+  const { error } = await supabase.from('tags').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+/** Totals per tag inside a period, or over all dates when none is given. */
+export async function fetchTagSummary(
+  ledgerId: string,
+  startDate?: string,
+  endDate?: string,
+): Promise<TagSummaryItem[]> {
+  const { data, error } = await supabase.rpc('get_tag_summary', {
+    p_ledger_id: ledgerId,
+    p_start: startDate ?? null,
+    p_end: endDate ?? null,
+  });
+  return assertOk(data, error) as TagSummaryItem[];
+}
+
+// ============================================================================
 // Transactions
 // ============================================================================
+
+/** Adds category, recorder and tag names to raw rows of one ledger. */
+async function withDetails(
+  ledgerId: string,
+  rows: PromiseLike<{ data: unknown; error: { message: string } | null }>,
+): Promise<TransactionWithDetails[]> {
+  const [txRes, cats, profiles, tags] = await Promise.all([
+    rows,
+    fetchCategories(ledgerId),
+    fetchProfiles(),
+    fetchTags(ledgerId),
+  ]);
+
+  const txs = assertOk(txRes.data, txRes.error) as TransactionRow[];
+  const catMap = new Map(cats.map((c) => [c.id, c]));
+  const profileMap = new Map(
+    profiles.map((p) => [p.user_id, p.display_name || p.email.split('@')[0]]),
+  );
+  const tagMap = new Map(tags.map((t) => [t.id, t.name]));
+
+  return txs.map((tx) => {
+    const cat = catMap.get(tx.category_id);
+    return {
+      ...tx,
+      category_name: cat?.name ?? '未分類',
+      group_id: cat?.group.id ?? '',
+      group_name: cat?.group.name ?? '其他',
+      group_color: cat?.group.color ?? 'g8',
+      kind: cat?.group.kind ?? 'expense',
+      creator_name: profileMap.get(tx.created_by) ?? null,
+      tag_name: (tx.tag_id && tagMap.get(tx.tag_id)) || null,
+    };
+  });
+}
 
 export async function fetchTransactionsRange(
   ledgerId: string,
   startDate: string,
   endDate: string,
 ): Promise<TransactionWithDetails[]> {
-  const [txRes, cats, profiles] = await Promise.all([
+  return withDetails(
+    ledgerId,
     supabase
       .from('transactions')
       .select('*')
@@ -228,62 +312,38 @@ export async function fetchTransactionsRange(
       .lte('occurred_on', endDate)
       .order('occurred_on', { ascending: false })
       .order('created_at', { ascending: false }),
-    fetchCategories(ledgerId),
-    fetchProfiles(),
-  ]);
-
-  const txs = assertOk(txRes.data, txRes.error) as TransactionRow[];
-  const catMap = new Map(cats.map((c) => [c.id, c]));
-  const profileMap = new Map(
-    profiles.map((p) => [p.user_id, p.display_name || p.email.split('@')[0]]),
   );
-
-  return txs.map((tx) => {
-    const cat = catMap.get(tx.category_id);
-    return {
-      ...tx,
-      category_name: cat?.name ?? '未分類',
-      group_id: cat?.group.id ?? '',
-      group_name: cat?.group.name ?? '其他',
-      group_color: cat?.group.color ?? 'g8',
-      kind: cat?.group.kind ?? 'expense',
-      creator_name: profileMap.get(tx.created_by) ?? null,
-    };
-  });
 }
 
 export async function fetchAllLedgerTransactions(
   ledgerId: string,
 ): Promise<TransactionWithDetails[]> {
-  const [txRes, cats, profiles] = await Promise.all([
+  return withDetails(
+    ledgerId,
     supabase
       .from('transactions')
       .select('*')
       .eq('ledger_id', ledgerId)
       .order('occurred_on', { ascending: false })
       .order('created_at', { ascending: false }),
-    fetchCategories(ledgerId),
-    fetchProfiles(),
-  ]);
-
-  const txs = assertOk(txRes.data, txRes.error) as TransactionRow[];
-  const catMap = new Map(cats.map((c) => [c.id, c]));
-  const profileMap = new Map(
-    profiles.map((p) => [p.user_id, p.display_name || p.email.split('@')[0]]),
   );
+}
 
-  return txs.map((tx) => {
-    const cat = catMap.get(tx.category_id);
-    return {
-      ...tx,
-      category_name: cat?.name ?? '未分類',
-      group_id: cat?.group.id ?? '',
-      group_name: cat?.group.name ?? '其他',
-      group_color: cat?.group.color ?? 'g8',
-      kind: cat?.group.kind ?? 'expense',
-      creator_name: profileMap.get(tx.created_by) ?? null,
-    };
-  });
+/** Every transaction of one tag, whatever its month. */
+export async function fetchTagTransactions(
+  ledgerId: string,
+  tagId: string,
+): Promise<TransactionWithDetails[]> {
+  return withDetails(
+    ledgerId,
+    supabase
+      .from('transactions')
+      .select('*')
+      .eq('ledger_id', ledgerId)
+      .eq('tag_id', tagId)
+      .order('occurred_on', { ascending: false })
+      .order('created_at', { ascending: false }),
+  );
 }
 
 export async function createTransaction(input: {
@@ -293,6 +353,7 @@ export async function createTransaction(input: {
   occurred_on: string;
   note: string | null;
   created_by: string;
+  tag_id: string | null;
 }): Promise<TransactionRow> {
   const { data, error } = await supabase
     .from('transactions')
@@ -313,6 +374,7 @@ export async function updateTransaction(
     amount: number;
     occurred_on: string;
     note: string | null;
+    tag_id: string | null;
   },
 ): Promise<void> {
   const { error } = await supabase

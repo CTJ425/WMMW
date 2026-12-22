@@ -60,6 +60,25 @@ export interface CategoryWithGroup extends Category {
   group: CategoryGroup;
 }
 
+export interface Tag {
+  id: string;
+  ledger_id: string;
+  name: string;
+  /** Both dates or neither; inside them the tag is preselected for expenses. */
+  start_on: string | null;
+  end_on: string | null;
+  archived_at: string | null;
+  created_at: string;
+}
+
+export interface TagSummaryItem {
+  tag_id: string;
+  tag_name: string;
+  expense_total: number;
+  income_total: number;
+  tx_count: number;
+}
+
 export interface TransactionRow {
   id: string;
   ledger_id: string;
@@ -69,6 +88,7 @@ export interface TransactionRow {
   note: string | null;
   created_by: string;
   recurring_rule_id: string | null;
+  tag_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -80,6 +100,7 @@ export interface TransactionWithDetails extends TransactionRow {
   group_color: GroupColorCode;
   kind: EntryKind;
   creator_name: string | null;
+  tag_name: string | null;
 }
 
 export interface BudgetRow {

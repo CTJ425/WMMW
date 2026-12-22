@@ -23,6 +23,7 @@ export const Transactions: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { year, month, shift } = useMonthCursor();
   const [groupFilter, setGroupFilter] = useState(() => searchParams.get('group') ?? '');
+  const [tagFilter, setTagFilter] = useState('');
   const [query, setQuery] = useState('');
   const [editingTx, setEditingTx] = useState<TransactionWithDetails | null>(null);
 
@@ -48,6 +49,13 @@ export const Transactions: React.FC = () => {
     return [...names].sort((a, b) => a[1].localeCompare(b[1], 'zh-Hant'));
   }, [transactions]);
 
+  const tags = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const tx of transactions) if (tx.tag_id && tx.tag_name) names.set(tx.tag_id, tx.tag_name);
+    return [...names].sort((a, b) => a[1].localeCompare(b[1], 'zh-Hant'));
+  }, [transactions]);
+  const activeTag = tags.some(([id]) => id === tagFilter) ? tagFilter : '';
+
   // A group picked in another month may not exist here; treat it as 全部分類.
   const activeGroup = groups.some(([id]) => id === groupFilter) ? groupFilter : '';
 
@@ -55,10 +63,11 @@ export const Transactions: React.FC = () => {
     const q = query.trim().toLowerCase();
     return transactions.filter((tx) => {
       if (activeGroup && tx.group_id !== activeGroup) return false;
+      if (activeTag && tx.tag_id !== activeTag) return false;
       if (q && !`${tx.category_name}\n${tx.note ?? ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [transactions, activeGroup, query]);
+  }, [transactions, activeGroup, activeTag, query]);
 
   const money = (value: number) => (isLoading ? '—' : formatAmount(value));
   const net = isLoading ? '—' : `${totals.net >= 0 ? '+' : '−'}${formatAmount(Math.abs(totals.net))}`;
@@ -91,7 +100,7 @@ export const Transactions: React.FC = () => {
         </div>
       </div>
 
-      <search className="filters">
+      <search className={`filters${tags.length > 0 ? ' with-tags' : ''}`}>
         <label className="field">
           <span className="vh">分類篩選</span>
           <select
@@ -111,7 +120,20 @@ export const Transactions: React.FC = () => {
             ))}
           </select>
         </label>
-        <label className="field">
+        {tags.length > 0 && (
+          <label className="field">
+            <span className="vh">標籤篩選</span>
+            <select value={activeTag} onChange={(e) => setTagFilter(e.target.value)}>
+              <option value="">全部標籤</option>
+              {tags.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="field search-field">
           <Icon name="search" size={18} />
           <span className="vh">搜尋備註或分類</span>
           <input

@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Outlet, Route, Routes } from 'react-router-dom';
 import type { LedgerOutletContext } from '../components/ledgerContext';
-import { LocationProbe, makeAuth, makeLedger, renderWithProviders } from '../test/fixtures';
+import { LocationProbe, makeAuth, makeLedger, makeTag, renderWithProviders } from '../test/fixtures';
 import {
   checkIsAdmin,
   fetchAllLedgerTransactions,
@@ -11,6 +11,7 @@ import {
   fetchCategoryGroups,
   fetchEffectiveBudgets,
   fetchRecurringRules,
+  fetchTags,
 } from '../lib/api';
 import { buildTransactionsCsv, downloadCsvFile } from '../lib/csv';
 import type { CategoryGroup, BudgetRow, RecurringRule, AllowedEmail } from '../lib/types';
@@ -23,6 +24,7 @@ vi.mock('../lib/api', () => ({
   fetchCategoryGroups: vi.fn(),
   fetchEffectiveBudgets: vi.fn(),
   fetchRecurringRules: vi.fn(),
+  fetchTags: vi.fn(),
 }));
 
 vi.mock('../lib/csv', () => ({
@@ -61,6 +63,7 @@ function renderSettings({
   vi.mocked(fetchRecurringRules).mockResolvedValue([
     { id: 'r1' } as RecurringRule,
   ]);
+  vi.mocked(fetchTags).mockResolvedValue([makeTag(), makeTag({ id: 'old', archived_at: '2026-01-01' })]);
   vi.mocked(fetchAllowedEmails).mockResolvedValue([
     { email: 'self@example.com', is_admin: true, created_at: '' },
     { email: 'mom@example.com', is_admin: false, created_at: '' },
@@ -174,5 +177,14 @@ describe('Settings', () => {
       expect(signOut).toHaveBeenCalled();
       expect(screen.getByTestId('pathname')).toHaveTextContent('/login');
     });
+  });
+});
+
+describe('Settings tags', () => {
+  it('links to tag management with the active count', async () => {
+    renderSettings();
+    const row = screen.getByRole('link', { name: /標籤/ });
+    expect(row).toHaveAttribute('href', '/settings/tags');
+    await waitFor(() => expect(row).toHaveTextContent('1 個'));
   });
 });
