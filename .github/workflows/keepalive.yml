@@ -13,16 +13,18 @@ jobs:
   keepalive:
     name: Ping Supabase REST endpoint
     runs-on: ubuntu-latest
+    env:
+      # Production project (the committed .env is the development one). The publishable key is public:
+      # the deployed app ships it to every browser, and RLS protects the data.
+      SUPABASE_URL: https://pkhdiunzawnggijedbjn.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_yc29__NGoXmftyTVwccBAA_NPzT4yxv
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Ping Supabase
+      - name: Query Supabase
         run: |
           set -euo pipefail
-          source .env
-          status=$(curl -sS -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${VITE_SUPABASE_PUBLISHABLE_KEY}" \
-            "${VITE_SUPABASE_URL}/rest/v1/")
-          echo "Supabase REST ping HTTP status: ${status}"
-          test "${status}" -lt 500
+          # Reaches Postgres, which refuses the anonymous role: 401 with code 42501 is the healthy answer.
+          body=$(curl -sS --max-time 30 --retry 3 \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            "${SUPABASE_URL}/rest/v1/ledgers?select=id&limit=1")
+          echo "${body}"
+          grep -q '"code":"42501"' <<< "${body}"
