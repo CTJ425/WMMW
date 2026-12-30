@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanceFlows, foldTail, hitBands, layoutSankey, spreadLabels } from './sankey';
+import { balanceFlows, foldTail, layoutSankey, ROW_H, spreadLabels } from './sankey';
 
 const sum = (xs: { amount: number }[]) => xs.reduce((s, x) => s + x.amount, 0);
 
@@ -38,46 +38,92 @@ describe('foldTail', () => {
   });
 });
 
-describe('layoutSankey direct (drill-down)', () => {
-  it('links one group straight to its categories without a middle node', () => {
-    const layout = layoutSankey(
-      {
-        sources: [{ id: 'food', name: '餐食', amount: 500 }],
-        targets: [{ id: 'lunch', name: '午餐', amount: 300 }, { id: 'tea', name: '飲料', amount: 200 }],
-      },
-      { width: 400, height: 200, nodeW: 10, padLeft: 60, padRight: 80, gap: 8, direct: true },
-    )!;
-    expect(layout.mid).toBeNull();
-    expect(layout.links.map((l) => l.id)).toEqual(['out-lunch', 'out-tea']);
-    expect(layout.links[0].d.startsWith('M70,')).toBe(true);
-  });
-});
-
 describe('layoutSankey', () => {
   const sides = balanceFlows(
     [{ id: 'pay', name: '薪資', amount: 600 }, { id: 'bonus', name: '獎金', amount: 400 }],
-    [{ id: 'food', name: '餐食', amount: 700 }],
+    [
+      {
+        id: 'food',
+        name: '餐食',
+        amount: 690,
+        children: [{ id: 'lunch', name: '午餐', amount: 685 }, { id: 'tea', name: '飲料', amount: 5 }],
+      },
+      { id: 'move', name: '交通', amount: 10, children: [{ id: 'mrt', name: '捷運', amount: 10 }] },
+    ],
   );
-  const layout = layoutSankey(sides, { width: 400, height: 200, nodeW: 10, padLeft: 60, padRight: 80, gap: 8 })!;
+  const opts = { width: 400, minFlow: 200, nodeW: 10, padLeft: 60, padRight: 80, gap: 8, groupColumn: true };
+  const layout = layoutSankey(sides, opts)!;
+  const height = (ns: { h: number }[]) => ns.reduce((s, n) => s + n.h, 0);
 
-  it('gives both columns and the middle node the same total height', () => {
-    const height = (ns: { h: number }[]) => ns.reduce((s, n) => s + n.h, 0);
-    expect(height(layout.left)).toBeCloseTo(layout.mid!.h);
-    expect(height(layout.right)).toBeCloseTo(layout.mid!.h);
+  it('draws every column to the same scale; 結餘 skips the group column', () => {
+    expect(height(layout.left)).toBeCloseTo(layout.mid.h);
+    expect(height(layout.groups)).toBeCloseTo(layout.mid.h * 0.7);
+    expect(layout.groups.map((n) => n.id)).toEqual(['food', 'move']);
+    expect(height(layout.leaves)).toBeCloseTo(layout.mid.h);
     expect(layout.left[0].h / layout.left[1].h).toBeCloseTo(1.5);
   });
 
-  it('stays inside the box and draws one ribbon per node', () => {
-    for (const n of [...layout.left, ...layout.right]) {
-      expect(n.y).toBeGreaterThanOrEqual(0);
-      expect(n.y + n.h).toBeLessThanOrEqual(200 + 1e-9);
+  it('shows every category under its group, and 結餘 as a flow of its own', () => {
+    expect(layout.rows.map((r) => [r.kind, r.name])).toEqual([
+      ['group', '餐食'],
+      ['category', '午餐'],
+      ['category', '飲料'],
+      ['group', '交通'],
+      ['category', '捷運'],
+      ['group', '結餘'],
+    ]);
+    expect(layout.leaves.map((n) => n.id)).toEqual(['lunch', 'tea', 'mrt', '__keep']);
+  });
+
+  it('levels 結餘 out before the group column, so it never crosses a group', () => {
+    const keep = layout.leaves.at(-1)!;
+    const d = layout.links.find((l) => l.id === 'out-__keep')!.d;
+    expect(d).toContain(` ${layout.xGroup},${keep.y}L${layout.xRight},${keep.y}`);
+  });
+
+  it('gives every label its own row, however small the amount, level with its node', () => {
+    const ys = layout.rows.map((r) => r.y);
+    for (let i = 1; i < ys.length; i++) expect(ys[i] - ys[i - 1]).toBeGreaterThanOrEqual(ROW_H - 1e-9);
+    const tea = layout.leaves[1];
+    expect(layout.rows[2].y).toBeCloseTo(tea.y + tea.h / 2);
+  });
+
+  it('grows with the number of rows and keeps everything inside', () => {
+    const many = balanceFlows(
+      [{ id: 'pay', name: '薪資', amount: 9000 }],
+      Array.from({ length: 9 }, (_, g) => ({
+        id: `g${g}`,
+        name: `G${g}`,
+        amount: 40,
+        children: Array.from({ length: 4 }, (_, c) => ({ id: `g${g}c${c}`, name: `C${c}`, amount: 10 })),
+      })),
+    );
+    const tall = layoutSankey(many, opts)!;
+    expect(tall.rows).toHaveLength(9 * 5 + 1);
+    expect(tall.height).toBeGreaterThan(layout.height);
+    for (const l of [layout, tall]) {
+      for (const n of [...l.left, ...l.groups, ...l.leaves, l.mid]) {
+        expect(n.y).toBeGreaterThanOrEqual(-1e-9);
+        expect(n.y + n.h).toBeLessThanOrEqual(l.height + 1e-9);
+      }
+      for (const r of l.rows) {
+        expect(r.y).toBeGreaterThanOrEqual(ROW_H / 2 - 1e-9);
+        expect(r.y).toBeLessThanOrEqual(l.height - ROW_H / 2 + 1e-9);
+      }
     }
-    expect(layout.xRight + 10).toBe(400 - 80);
-    expect(layout.links).toHaveLength(4);
+  });
+
+  it('without the group column, the money runs straight to the categories', () => {
+    const narrow = layoutSankey(sides, { ...opts, groupColumn: false })!;
+    expect(narrow.groups).toEqual([]);
+    // 2 sources + 4 leaves; the wide layout adds one ribbon per group.
+    expect(narrow.links).toHaveLength(6);
+    expect(layout.links).toHaveLength(8);
+    expect(narrow.xRight + 10).toBe(400 - 80);
   });
 
   it('returns null when there is nothing to draw', () => {
-    expect(layoutSankey({ sources: [], targets: [] }, { width: 400, height: 200, nodeW: 10, padLeft: 0, padRight: 0, gap: 8 })).toBeNull();
+    expect(layoutSankey({ sources: [], targets: [] }, opts)).toBeNull();
   });
 });
 
@@ -88,22 +134,5 @@ describe('spreadLabels', () => {
     expect(ys[1] - ys[0]).toBeGreaterThanOrEqual(30);
     expect(ys[2] - ys[1]).toBeGreaterThanOrEqual(30);
     expect(ys[2]).toBeLessThanOrEqual(85);
-  });
-});
-
-describe('hitBands', () => {
-  const node = (y: number, h: number) => ({ id: `n${y}`, name: '', amount: h, tone: 'plain' as const, y, h });
-
-  it('covers both the node and its label, even when the label was pushed away', () => {
-    const [band] = hitBands([node(10, 4)], [60], { above: 16, below: 20 }, 300);
-    expect(band.top).toBeLessThanOrEqual(10);
-    expect(band.bottom).toBeGreaterThanOrEqual(80);
-  });
-
-  it('never lets two bands overlap, and stays inside the chart', () => {
-    const bands = hitBands([node(0, 40), node(44, 4), node(52, 4)], [20, 50, 80], { above: 16, below: 20 }, 90);
-    for (let i = 1; i < bands.length; i++) expect(bands[i].top).toBeGreaterThanOrEqual(bands[i - 1].bottom);
-    expect(bands[0].top).toBeGreaterThanOrEqual(0);
-    expect(bands.at(-1)!.bottom).toBeLessThanOrEqual(90);
   });
 });

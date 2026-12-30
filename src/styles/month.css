@@ -113,52 +113,48 @@
   font-size: 13px;
 }
 
-.sk-label.is-keep {
-  font-weight: 700;
-}
-
 .sk-value {
   fill: var(--ink-2);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
-/* Drill-down: transparent buttons laid over each group's node and label. */
 .sankey-stage {
   position: relative;
 }
 
-.sk-hit {
+/* Right-hand labels: each group in bold, its categories under it. */
+.sk-row {
   position: absolute;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.sk-hit:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.sankey-drill {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px 8px;
+  gap: 6px;
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
-.sankey-drill b {
+.sk-row.is-group {
   color: var(--ink);
+  font-size: 13px;
   font-weight: 700;
 }
 
-.sankey-hint {
-  margin: 4px 12px 10px;
-  color: var(--ink-3);
-  font-size: 12px;
+.sk-row.is-group.is-over {
+  color: var(--over);
+}
+
+.sk-row-name {
+  overflow: hidden;
+  min-width: 0;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+
+.sk-row-value {
+  flex: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

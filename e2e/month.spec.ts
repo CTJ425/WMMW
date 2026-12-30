@@ -2,32 +2,33 @@ import { expect, test } from '@playwright/test';
 import { openApp } from './mockSupabase';
 
 test.describe('統計', () => {
-  test('Sankey drills into a group by tap and keyboard, and goes back', async ({ page }) => {
-    const { errors } = await openApp(page);
-    await page.goto('/month');
-    const region = page.getByRole('region', { name: '錢從哪來、流去哪' });
-    await expect(region.getByRole('img', { name: /^錢從哪來、流去哪：/ })).toBeVisible();
-    await expect(region.getByText('點右側的群組，看它的分類')).toBeVisible();
+  for (const width of [0, 320]) {
+    test(`Sankey lists every category readably${width ? ` at ${width}px` : ''}`, async ({ page }, info) => {
+      test.skip(width > 0 && info.project.name !== 'phone', 'narrow phone');
+      const { errors } = await openApp(page);
+      if (width) await page.setViewportSize({ width, height: 640 });
+      await page.goto('/month');
+      const region = page.getByRole('region', { name: '錢從哪來、流去哪' });
+      await expect(region.getByRole('img', { name: /^錢從哪來、流去哪：/ })).toBeVisible();
+      const rows = region.locator('.sk-row');
+      for (const name of ['餐飲', '早餐', '午餐', '晚餐', '咖啡', '捷運', '結餘'])
+        await expect(rows.getByText(name, { exact: true })).toBeVisible();
 
-    await region.getByRole('button', { name: '看「餐飲」的分類' }).click();
-    await expect(region.getByRole('img', { name: /^「餐飲」的分類：/ })).toHaveAccessibleName(/早餐|午餐|晚餐|咖啡/);
-    await region.getByRole('button', { name: '← 全部' }).click();
-    await expect(region.getByRole('img', { name: /^錢從哪來、流去哪：/ })).toBeVisible();
-
-    await region.getByRole('button', { name: '看「娛樂」的分類' }).focus();
-    await page.keyboard.press('Enter');
-    await expect(region.getByRole('img', { name: /^「娛樂」的分類：/ })).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-
-  test('a drill-down does not carry over to another period', async ({ page }) => {
-    await openApp(page);
-    await page.goto('/month');
-    const region = page.getByRole('region', { name: '錢從哪來、流去哪' });
-    await region.getByRole('button', { name: '看「餐飲」的分類' }).click();
-    await page.getByRole('button', { name: '上個月' }).click();
-    await expect(region.getByRole('img', { name: /^錢從哪來、流去哪：/ })).toBeVisible();
-  });
+      const m = await region.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const rs = [...el.querySelectorAll('.sk-row')].map((r) => r.getBoundingClientRect());
+        return {
+          overlap: rs.some((r, i) => i > 0 && r.top < rs[i - 1].bottom - 0.5),
+          outside: rs.some((r) => r.right > box.right || r.bottom > box.bottom),
+          cut: [...el.querySelectorAll('.sk-row-value')].some((v) => v.scrollWidth > v.clientWidth + 1),
+          names: [...el.querySelectorAll('.sk-row-name')].filter((v) => v.scrollWidth > v.clientWidth + 1).map((v) => v.textContent),
+          sideways: el.scrollWidth > el.clientWidth,
+        };
+      });
+      expect(m).toEqual({ overlap: false, outside: false, cut: false, names: [], sideways: false });
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('year view draws the waterfall', async ({ page }) => {
     await openApp(page);
