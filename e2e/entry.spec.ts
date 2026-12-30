@@ -29,6 +29,37 @@ test.describe('記帳', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the confirmation leaves every control free for the next entry', async ({ page }) => {
+    const { db } = await openApp(page);
+    await page.goto('/');
+    const keypad = page.getByRole('group', { name: '數字鍵盤' });
+    const save = page.getByRole('button', { name: '記入 我的帳本' });
+    const enter = async (category: string, keys: string[]) => {
+      // Short timeouts: a control under the confirmation would only be clickable once it leaves.
+      await page.getByRole('button', { name: category, exact: true }).click({ timeout: 1000 });
+      for (const k of keys) await keypad.getByRole('button', { name: k, exact: true }).click({ timeout: 1000 });
+      await save.click({ timeout: 1000 });
+    };
+    await enter('午餐', ['1', '0', '0']);
+    await expect(page.getByText(/^已記入我的帳本：午餐 100/)).toBeVisible();
+
+    // Nothing in the entry form, the app bar or the tab bar sits under it.
+    const covered = await page.evaluate(() => {
+      const toast = document.querySelector('.toast')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.entry button, .entry input, .topbar button, .tabbar a')]
+        .filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.left < toast.right && r.right > toast.left && r.top < toast.bottom && r.bottom > toast.top;
+        })
+        .map((e) => e.textContent);
+    });
+    expect(covered).toEqual([]);
+
+    await enter('晚餐', ['2', '0', '0']);
+    await expect(page.getByText(/^已記入我的帳本：晚餐 200/)).toBeVisible();
+    expect(db.writes.filter(([m]) => m === 'POST')).toHaveLength(2);
+  });
+
   test('phone: fields are 16px, keys 42px, categories scroll without moving the tab bar', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone layout');
     await openApp(page);
